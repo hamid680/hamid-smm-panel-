@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,13 +15,16 @@ h1{text-align:center;color:#38bdf8}
 input,select,button{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 input,select{background:#26334d;color:white}
 button{background:#0ea5e9;color:white;font-weight:bold;cursor:pointer}
-.item{background:#26334d;padding:12px;border-radius:8px;margin:8px 0}
+.item{background:#26334d;padding:12px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
 .hidden{display:none}
 .small{font-size:13px;color:#cbd5e1}
+hr{border:1px solid #334155}
+.qr{width:220px;max-width:100%;display:block;margin:12px auto;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="container">
+
 <h1>HAMID SMM PANEL</h1>
 <p style="text-align:center">Grow Your Social Media 🚀</p>
 
@@ -38,11 +42,43 @@ button{background:#0ea5e9;color:white;font-weight:bold;cursor:pointer}
 <button onclick="logout()">Logout</button>
 </div>
 
+<!-- DEPOSIT SECTION -->
+<div class="card hidden" id="depositBox">
+<h3>💰 Add Funds / Deposit</h3>
+
+<label>Payment Method</label>
+<select id="paymentMethod" onchange="showQR()">
+<option value="Google Pay">Google Pay</option>
+<option value="PhonePe">PhonePe</option>
+</select>
+
+<div class="item">
+<h4 id="qrTitle">Google Pay QR</h4>
+<img id="paymentQR" class="qr" src="google-pay-qr.png" alt="Payment QR">
+<p class="small" id="qrMessage">
+Scan QR and make payment.
+</p>
+</div>
+
+<input id="depositAmount" type="number" min="1" placeholder="Enter Amount ₹">
+<input id="depositUTR" type="text" placeholder="Enter UTR / Transaction ID">
+
+<button onclick="submitDeposit()">Submit Deposit Request</button>
+<p id="depositMsg" class="small"></p>
+</div>
+
+<div class="card hidden" id="myDeposits">
+<h3>My Deposit History</h3>
+<div id="depositHistory"></div>
+</div>
+
+<!-- SERVICES -->
 <div class="card">
 <h3>Our Services</h3>
 <div id="services">Loading services...</div>
 </div>
 
+<!-- ORDERS -->
 <div class="card hidden" id="orderBox">
 <h3>Place Order</h3>
 <select id="service"></select>
@@ -58,12 +94,22 @@ button{background:#0ea5e9;color:white;font-weight:bold;cursor:pointer}
 <div id="ordersList"></div>
 </div>
 
+<!-- ADMIN -->
 <div class="card hidden" id="adminBox">
 <h2>Admin Dashboard</h2>
+
 <h3>Manage Orders</h3>
 <button onclick="loadAdminOrders()">Refresh Orders</button>
 <div id="adminOrders"></div>
+
 <hr>
+
+<h3>Manage Deposit Requests</h3>
+<button onclick="loadAdminDeposits()">Refresh Deposits</button>
+<div id="adminDeposits"></div>
+
+<hr>
+
 <h3>Add Service</h3>
 <input id="newName" placeholder="Service name">
 <input id="newDescription" placeholder="Description">
@@ -71,6 +117,7 @@ button{background:#0ea5e9;color:white;font-weight:bold;cursor:pointer}
 <button onclick="addService()">Add Service</button>
 <p id="adminMsg" class="small"></p>
 </div>
+
 </div>
 
 <script>
@@ -79,21 +126,31 @@ const SUPABASE_KEY = "sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
 const ADMIN_EMAIL = "hamidislamlove67@gmail.com";
 
 const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser = null;
 let services = [];
 
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// AUTH
 async function signup(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const {error}=await db.auth.signUp({email,password});
- document.getElementById("authMsg").innerText=error?error.message:"Signup successful! Ab login karo.";
+ document.getElementById("authMsg").innerText=
+ error?error.message:"Signup successful! Ab login karo.";
 }
 
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const {error}=await db.auth.signInWithPassword({email,password});
- document.getElementById("authMsg").innerText=error?error.message:"Login successful!";
+ document.getElementById("authMsg").innerText=
+ error?error.message:"Login successful!";
  if(!error) await checkUser();
 }
 
@@ -104,63 +161,227 @@ async function logout(){
 }
 
 async function checkUser(){
- const {data}=await db.auth.getUser();
+ const {data,error}=await db.auth.getUser();
+ if(error){
+ currentUser=null;
+ showUser();
+ return;
+ }
  currentUser=data.user;
  showUser();
  await loadServices();
+
  if(currentUser){
   await loadMyOrders();
-  if(currentUser.email===ADMIN_EMAIL) await loadAdminOrders();
+  await loadMyDeposits();
+
+  if(currentUser.email===ADMIN_EMAIL){
+   await loadAdminOrders();
+   await loadAdminDeposits();
+  }
  }
 }
 
 function showUser(){
  const logged=!!currentUser;
+ const isAdmin=logged && currentUser.email===ADMIN_EMAIL;
+
  document.getElementById("authBox").classList.toggle("hidden",logged);
  document.getElementById("userBox").classList.toggle("hidden",!logged);
+ document.getElementById("depositBox").classList.toggle("hidden",!logged);
+ document.getElementById("myDeposits").classList.toggle("hidden",!logged);
  document.getElementById("orderBox").classList.toggle("hidden",!logged);
  document.getElementById("myOrders").classList.toggle("hidden",!logged);
- document.getElementById("adminBox").classList.toggle("hidden",!logged || currentUser.email!==ADMIN_EMAIL);
- document.getElementById("welcome").innerText=logged?"Welcome "+currentUser.email:"";
+ document.getElementById("adminBox").classList.toggle("hidden",!isAdmin);
+
+ document.getElementById("welcome").innerText=
+ logged?"Welcome "+currentUser.email:"";
 }
 
+// QR
+function showQR(){
+ const method=document.getElementById("paymentMethod").value;
+ const img=document.getElementById("paymentQR");
+
+ document.getElementById("qrTitle").innerText=method+" QR";
+ img.src=method==="Google Pay"?"google-pay-qr.png":"phonepe-qr.png";
+}
+
+document.getElementById("paymentQR").onerror=function(){
+ document.getElementById("qrMessage").innerText=
+ "QR image upload karna baaki hai.";
+};
+
+// DEPOSIT
+async function submitDeposit(){
+ if(!currentUser)return;
+
+ const amount=Number(document.getElementById("depositAmount").value);
+ const utr=document.getElementById("depositUTR").value.trim();
+ const payment_method=document.getElementById("paymentMethod").value;
+ const msg=document.getElementById("depositMsg");
+
+ if(!Number.isFinite(amount)||amount<=0||!utr){
+  msg.innerText="Valid amount aur UTR enter karo.";
+  return;
+ }
+
+ msg.innerText="Submitting...";
+
+ const {error}=await db.from("payment_requests").insert({
+  user_id:currentUser.id,
+  amount:amount,
+  utr:utr,
+  payment_method:payment_method,
+  status:"Pending"
+ });
+
+ if(error){
+  msg.innerText="Error: "+error.message;
+  return;
+ }
+
+ msg.innerText="Deposit request submitted! Admin approval pending.";
+ document.getElementById("depositAmount").value="";
+ document.getElementById("depositUTR").value="";
+
+ await loadMyDeposits();
+}
+
+async function loadMyDeposits(){
+ if(!currentUser)return;
+
+ const box=document.getElementById("depositHistory");
+ const {data,error}=await db.from("payment_requests")
+ .select("*")
+ .eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false});
+
+ if(error){box.innerText=error.message;return;}
+
+ box.innerHTML=(data||[]).map(d=>`
+ <div class="item">
+ Deposit #${d.id}<br>
+ Amount: ₹${d.amount}<br>
+ Method: ${safe(d.payment_method)}<br>
+ UTR: ${safe(d.utr)}<br>
+ Status: ${safe(d.status)}
+ </div>
+ `).join("")||"No deposits yet.";
+}
+
+async function loadAdminDeposits(){
+ if(!currentUser||currentUser.email!==ADMIN_EMAIL)return;
+
+ const box=document.getElementById("adminDeposits");
+ box.innerText="Loading...";
+
+ const {data,error}=await db.from("payment_requests")
+ .select("*")
+ .order("created_at",{ascending:false});
+
+ if(error){box.innerText=error.message;return;}
+
+ box.innerHTML=(data||[]).map(d=>`
+ <div class="item">
+ <b>Deposit #${d.id}</b><br>
+ Customer ID: ${safe(d.user_id)}<br>
+ Amount: ₹${d.amount}<br>
+ Method: ${safe(d.payment_method)}<br>
+ UTR: ${safe(d.utr)}<br>
+ Status: ${safe(d.status)}<br>
+ ${d.status==="Pending"?`
+ <button onclick="approveDeposit(${d.id})">Approve</button>
+ <button onclick="rejectDeposit(${d.id})">Reject</button>
+ `:""}
+ </div>
+ `).join("")||"No deposit requests.";
+}
+
+async function approveDeposit(id){
+ if(!confirm("Payment verify kiya hai? Approve karein?"))return;
+
+ const {data,error}=await db.rpc("approve_payment_request",{
+  p_request_id:id
+ });
+
+ if(error){alert(error.message);return;}
+
+ alert(data||"Approved");
+ await loadAdminDeposits();
+}
+
+async function rejectDeposit(id){
+ if(!confirm("Reject this request?"))return;
+
+ const {data,error}=await db.rpc("reject_payment_request",{
+  p_request_id:id
+ });
+
+ if(error){alert(error.message);return;}
+
+ alert(data||"Rejected");
+ await loadAdminDeposits();
+}
+
+// SERVICES
 async function loadServices(){
  const box=document.getElementById("services");
  box.innerHTML="Loading services...";
- const {data,error}=await db.from("services").select("*").eq("is_active",true).order("id");
- if(error){box.innerText=error.message;return}
+
+ const {data,error}=await db.from("services")
+ .select("*").eq("is_active",true).order("id");
+
+ if(error){box.innerText=error.message;return;}
+
  services=data||[];
  const select=document.getElementById("service");
  select.innerHTML="";
  box.innerHTML="";
- services.forEach(s=>{
-  box.innerHTML+=`<div class="item"><b>${safe(s.name)}</b><br>${safe(s.description||"")}<br>₹${s.price} / 1000</div>`;
-  select.innerHTML+=`<option value="${s.id}">${safe(s.name)} - ₹${s.price}/1000</option>`;
- });
- if(!services.length) box.innerText="No active services available.";
- updatePrice();
-}
 
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ services.forEach(s=>{
+  box.innerHTML+=`<div class="item">
+  <b>${safe(s.name)}</b><br>
+  ${safe(s.description||"")}<br>
+  ₹${s.price} / 1000
+  </div>`;
+
+  const option=document.createElement("option");
+  option.value=s.id;
+  option.textContent=s.name+" - ₹"+s.price+"/1000";
+  select.appendChild(option);
+ });
+
+ if(!services.length)box.innerText="No active services available.";
+ updatePrice();
 }
 
 function updatePrice(){
  const s=services.find(x=>String(x.id)===document.getElementById("service").value);
  const q=Number(document.getElementById("quantity").value)||0;
- document.getElementById("priceText").innerText="Price: ₹"+(s?(Number(s.price)*q/1000).toFixed(2):"0");
+ document.getElementById("priceText").innerText=
+ "Price: ₹"+(s?(Number(s.price)*q/1000).toFixed(2):"0");
 }
+
 document.getElementById("service").addEventListener("change",updatePrice);
 document.getElementById("quantity").addEventListener("input",updatePrice);
 
+// ORDERS
 async function placeOrder(){
  if(!currentUser)return;
+
  const service_id=Number(document.getElementById("service").value);
  const quantity=Number(document.getElementById("quantity").value);
  const target_link=document.getElementById("target").value.trim();
  const s=services.find(x=>Number(x.id)===service_id);
- if(!s||quantity<1||!target_link){document.getElementById("orderMsg").innerText="Please fill all details.";return}
+
+ if(!s||!Number.isInteger(quantity)||quantity<1||!target_link){
+  document.getElementById("orderMsg").innerText="Please fill all details.";
+  return;
+ }
+
  const total_price=Number((Number(s.price)*quantity/1000).toFixed(2));
+
  const {error}=await db.from("orders").insert({
   user_id:currentUser.id,
   customer_name:currentUser.email,
@@ -170,54 +391,97 @@ async function placeOrder(){
   total_price,
   status:"Pending"
  });
- document.getElementById("orderMsg").innerText=error?error.message:"Order placed successfully!";
- if(!error){await loadMyOrders();if(currentUser.email===ADMIN_EMAIL)await loadAdminOrders();}
+
+ document.getElementById("orderMsg").innerText=
+ error?error.message:"Order placed successfully!";
+
+ if(!error){
+  await loadMyOrders();
+  if(currentUser.email===ADMIN_EMAIL)await loadAdminOrders();
+ }
 }
 
 async function loadMyOrders(){
- const {data,error}=await db.from("orders").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("orders").select("*")
+ .eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false});
+
  const box=document.getElementById("ordersList");
- if(error){box.innerText=error.message;return}
- box.innerHTML=(data||[]).map(o=>`<div class="item">Order #${o.id}<br>Quantity: ${o.quantity}<br>Status: ${safe(o.status)}<br>Total: ₹${o.total_price}</div>`).join("")||"No orders yet.";
+ if(error){box.innerText=error.message;return;}
+
+ box.innerHTML=(data||[]).map(o=>`
+ <div class="item">
+ Order #${o.id}<br>
+ Quantity: ${o.quantity}<br>
+ Status: ${safe(o.status)}<br>
+ Total: ₹${o.total_price}
+ </div>
+ `).join("")||"No orders yet.";
 }
 
 async function loadAdminOrders(){
  if(!currentUser||currentUser.email!==ADMIN_EMAIL)return;
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+
+ const {data,error}=await db.from("orders").select("*")
+ .order("created_at",{ascending:false});
+
  const box=document.getElementById("adminOrders");
- if(error){box.innerText=error.message;return}
+ if(error){box.innerText=error.message;return;}
+
  box.innerHTML="";
  (data||[]).forEach(o=>{
-  box.innerHTML+=`<div class="item">
-  Order #${o.id}<br>Customer: ${safe(o.customer_name)}<br>
-  Service ID: ${o.service_id}<br>Quantity: ${o.quantity}<br>
+  const item=document.createElement("div");
+  item.className="item";
+  item.innerHTML=`
+  Order #${o.id}<br>
+  Customer: ${safe(o.customer_name)}<br>
+  Service ID: ${o.service_id}<br>
+  Quantity: ${o.quantity}<br>
   Status: ${safe(o.status)}
   <select id="status${o.id}">
-  ${["Pending","Processing","Completed","Cancelled"].map(st=>`<option ${o.status===st?"selected":""}>${st}</option>`).join("")}
+  ${["Pending","Processing","Completed","Cancelled"].map(st=>
+   `<option ${o.status===st?"selected":""}>${st}</option>`
+  ).join("")}
   </select>
   <button onclick="updateStatus(${o.id})">Update Status</button>
-  </div>`;
+  `;
+  box.appendChild(item);
  });
 }
 
 async function updateStatus(id){
  const status=document.getElementById("status"+id).value;
  const {error}=await db.from("orders").update({status}).eq("id",id);
- document.getElementById("adminMsg").innerText=error?error.message:"Order status updated.";
+ document.getElementById("adminMsg").innerText=
+ error?error.message:"Order status updated.";
  await loadAdminOrders();
 }
 
+// ADD SERVICE
 async function addService(){
  const name=document.getElementById("newName").value.trim();
  const description=document.getElementById("newDescription").value.trim();
  const price=Number(document.getElementById("newPrice").value);
- if(!name||!price||price<0){document.getElementById("adminMsg").innerText="Enter service name and price.";return}
- const {error}=await db.from("services").insert({name,description,price,is_active:true});
- document.getElementById("adminMsg").innerText=error?error.message:"Service added.";
- if(!error){await loadServices();}
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  document.getElementById("adminMsg").innerText="Enter valid service name and price.";
+  return;
+ }
+
+ const {error}=await db.from("services").insert({
+  name,description,price,is_active:true
+ });
+
+ document.getElementById("adminMsg").innerText=
+ error?error.message:"Service added.";
+
+ if(!error)await loadServices();
 }
 
-db.auth.onAuthStateChange(()=>setTimeout(checkUser,0));
+db.auth.onAuthStateChange(()=>{
+ setTimeout(checkUser,0);
+});
+
 checkUser();
 </script>
 </body>
