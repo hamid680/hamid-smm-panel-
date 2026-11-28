@@ -1,60 +1,52 @@
 
-.wallet-card {
-  background: linear-gradient(135deg, #101d35, #173b65);
-  color: #ffffff;
-  padding: 22px;
-  border-radius: 16px;
-  margin: 18px 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+async function loadWalletBalance() {
+  const balanceElement =
+    document.getElementById("walletBalance");
+
+  balanceElement.textContent = "Loading...";
+
+  try {
+    // Check customer login
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      balanceElement.textContent = "Login Required";
+      return;
+    }
+
+    // Fetch logged-in customer's wallet
+    const { data, error } =
+      await supabaseClient.rpc(
+        "get_my_wallet_balance"
+      );
+
+    if (error) {
+      console.error("Wallet error:", error);
+      balanceElement.textContent = "Unavailable";
+      return;
+    }
+
+    const balance = Number(data ?? 0);
+
+    balanceElement.textContent =
+      "₹" + balance.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+  } catch (error) {
+    console.error(error);
+    balanceElement.textContent = "Unavailable";
+  }
 }
 
-.wallet-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+// Load wallet when dashboard opens
+document.addEventListener("DOMContentLoaded", () => {
+  loadWalletBalance();
+});
 
-.wallet-label {
-  margin: 0 0 10px;
-  color: #cbd5e1;
-  font-size: 14px;
-}
-
-#walletBalance {
-  margin: 0;
-  font-size: 30px;
-  font-weight: 700;
-}
-
-.wallet-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #ffffff20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.wallet-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid #ffffff25;
-  color: #cbd5e1;
-  font-size: 13px;
-}
-
-#refreshWallet {
-  background: #ffffff;
-  color: #173b65;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
+// Refresh button
+document.getElementById("refreshWallet")
+  ?.addEventListener("click", loadWalletBalance);
+  
