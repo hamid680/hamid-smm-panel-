@@ -1,12 +1,14 @@
 
+<script>
 async function loadWalletBalance() {
   const balanceElement =
     document.getElementById("walletBalance");
 
+  if (!balanceElement) return;
+
   balanceElement.textContent = "Loading...";
 
   try {
-    // Check customer login
     const { data: authData, error: authError } =
       await supabaseClient.auth.getUser();
 
@@ -15,38 +17,29 @@ async function loadWalletBalance() {
       return;
     }
 
-    // Fetch logged-in customer's wallet
     const { data, error } =
       await supabaseClient.rpc(
         "get_my_wallet_balance"
       );
 
-    if (error) {
-      console.error("Wallet error:", error);
-      balanceElement.textContent = "Unavailable";
-      return;
-    }
+    if (error) throw error;
 
     const balance = Number(data ?? 0);
 
     balanceElement.textContent =
-      "₹" + balance.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+      "₹" + balance.toFixed(2);
 
   } catch (error) {
-    console.error(error);
+    console.error("Wallet error:", error);
     balanceElement.textContent = "Unavailable";
   }
 }
 
-// Load wallet when dashboard opens
 document.addEventListener("DOMContentLoaded", () => {
   loadWalletBalance();
-});
 
-// Refresh button
-document.getElementById("refreshWallet")
-  ?.addEventListener("click", loadWalletBalance);
-  
+  document.getElementById("refreshWallet")
+    ?.addEventListener("click", loadWalletBalance);
+});
+</script>
+</body>
