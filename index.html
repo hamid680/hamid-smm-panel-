@@ -1,163 +1,231 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>HAMID SMM PANEL</title>
-
-  <meta name="description"
-        content="HAMID SMM PANEL - Social Media Services">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: white;
-      min-height: 100vh;
-    }
-
-    header {
-      background: #111827;
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid #334155;
-    }
-
-    header h1 {
-      color: #38bdf8;
-      font-size: 25px;
-    }
-
-    header p {
-      color: #cbd5e1;
-      margin-top: 8px;
-    }
-
-    main {
-      max-width: 900px;
-      margin: auto;
-      padding: 25px 15px;
-    }
-
-    .welcome {
-      background: #1e293b;
-      padding: 30px 20px;
-      border-radius: 15px;
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .welcome h2 {
-      font-size: 28px;
-      margin-bottom: 15px;
-    }
-
-    .welcome p {
-      color: #cbd5e1;
-      line-height: 1.6;
-    }
-
-    .services {
-      display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-    }
-
-    .service {
-      background: #1e293b;
-      padding: 22px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-    }
-
-    .service h3 {
-      color: #38bdf8;
-      margin-bottom: 10px;
-    }
-
-    .service p {
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    .status {
-      text-align: center;
-      margin-top: 25px;
-      padding: 15px;
-      background: #064e3b;
-      border-radius: 10px;
-      color: #a7f3d0;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #94a3b8;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAMID SMM PANEL</title>
+<style>
+:root{--bg:#080d1d;--panel:#111b31;--panel2:#1a2742;--purple:#741cff;--blue:#0875ff;--cyan:#36c5ff;--text:#f7f9ff;--muted:#aebbd2;--line:#2b3b59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1100px;margin:auto;min-height:100vh;padding-bottom:84px}
+header{height:70px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:#0b1123;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}
+.crown{font-size:30px}
+.brand small{display:block;font-size:11px;color:var(--muted)}
+.iconbtn{background:var(--panel2);color:white;border-radius:12px;padding:10px 13px}
+main{padding:18px}
+.screen{display:none}
+.screen.active{display:block}
+.hero{padding:28px 22px;border-radius:24px;background:linear-gradient(140deg,#15102d,#25105c 55%,#092d69);border:1px solid #48318b;text-align:center;margin:10px 0 18px}
+.hero h1{font-size:clamp(28px,6vw,46px);margin:8px 0}
+.gradient{background:linear-gradient(90deg,#a94dff,#45caff);-webkit-background-clip:text;color:transparent}
+.hero p,.muted{color:var(--muted);line-height:1.6}
+.btn{padding:13px 18px;border-radius:13px;color:#fff;background:linear-gradient(90deg,var(--purple),#4b5dff);font-weight:800}
+.btn.blue{background:linear-gradient(90deg,#0875ff,#00a6ff)}
+.btn.ghost{background:#253553;border:1px solid #3a4d70}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
+.card h3{margin:0 0 8px}
+.stat{font-size:25px;font-weight:900;margin-top:8px}
+.purplebox{background:linear-gradient(130deg,#5010c9,#8b20ff);border:0}
+.tile{display:flex;align-items:center;gap:12px}
+.tile .emoji{font-size:27px}
+.tile p{margin:4px 0;color:var(--muted);font-size:13px}
+.sectiontitle{margin:22px 0 12px;font-size:20px}
+.field{margin:13px 0}
+.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+.field input,.field select{width:100%;padding:13px;border:1px solid #405276;background:#0d1629;color:white;border-radius:12px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--cyan)}
+.service{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{font-size:11px;color:#b9eaff;background:#123b5d;border-radius:20px;padding:5px 9px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1123;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10}
+.navinner{width:min(100%,700px);display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{background:none;color:#aab8d1;padding:10px 3px 9px;font-size:11px}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}
+.nav button.active{color:#d58aff}
+.rowitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.status{font-size:11px;border-radius:20px;padding:5px 9px;background:#123c32;color:#62e6b2}
+.notice{font-size:12px;color:#ffd98b;background:#392c17;border:1px solid #66502b;padding:12px;border-radius:12px;line-height:1.5}
+.auth{max-width:440px;margin:22px auto;text-align:center}
+.logoBig{font-size:50px}
+.auth .card{text-align:left}
+.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#8190aa;font-size:12px;padding:24px}
+@media(min-width:760px){
+main{padding:26px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.hero{text-align:left;padding:42px}
+}
+@media(max-width:420px){
+main{padding:13px}
+.grid{gap:9px}
+.card{padding:14px}
+.stat{font-size:21px}
+}
+</style>
 </head>
-
 <body>
+<div class="app">
+<header>
+<div class="brand"><span class="crown">👑</span><div>HAMID<small>SMM PANEL</small></div></div>
+<button class="iconbtn" onclick="show('home')">☰</button>
+</header>
+<main>
 
-  <header>
-    <h1>HAMID SMM PANEL</h1>
-    <p>Social Media Marketing Services</p>
-  </header>
+<section id="home" class="screen active">
+<div class="hero">
+<div class="small">WELCOME TO HAMID SMM PANEL</div>
+<h1>Boost Your Social Media <span class="gradient">Growth 🚀</span></h1>
+<p>Explore social media service categories and manage your demo orders in one place.</p>
+<button class="btn" onclick="show('services')">Explore Services →</button>
+</div>
+<div class="grid three">
+<div class="card"><div class="tile"><span class="emoji">🛒</span><div><strong>New Order</strong><p>Browse services</p></div></div><button class="btn blue" style="width:100%;margin-top:12px" onclick="show('order')">Open</button></div>
+<div class="card"><div class="tile"><span class="emoji">💳</span><div><strong>Wallet</strong><p>Demo balance</p></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="show('wallet')">View Wallet</button></div>
+<div class="card"><div class="tile"><span class="emoji">📦</span><div><strong>My Orders</strong><p>Track demo orders</p></div></div><button class="btn ghost" style="width:100%;margin-top:12px" onclick="show('orders')">View Orders</button></div>
+</div>
+<h2 class="sectiontitle">Popular Services</h2>
+<div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><span class="pill">Explore</span></div>
+<div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
+<div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
+</section>
 
-  <main>
+<section id="login" class="screen">
+<div class="auth">
+<div class="logoBig">👑</div><h1>HAMID SMM PANEL</h1>
+<p class="muted">Login to your account</p>
+<div class="card">
+<div class="field"><label>Email Address</label><input type="email" placeholder="you@example.com"></div>
+<div class="field"><label>Password</label><input type="password" placeholder="Password"></div>
+<button class="btn blue" style="width:100%" onclick="alert('Login is a visual prototype. Connect Supabase Auth before using real accounts.')">Login</button>
+<p class="small" style="text-align:center">Demo UI only — authentication is not connected.</p>
+</div>
+</div>
+</section>
 
-    <section class="welcome">
-      <h2>Welcome to HAMID SMM PANEL</h2>
-      <p>
-        Your social media services platform.
-        Explore our services and get started.
-      </p>
-    </section>
+<section id="dashboard" class="screen">
+<h2>Dashboard</h2>
+<div class="card purplebox"><div class="small">WALLET BALANCE · DEMO</div><div class="stat">₹125.50</div><button class="btn blue" onclick="show('wallet')">＋ Add Funds</button></div>
+<div class="grid">
+<div class="card"><div>🛒 Total Orders</div><div class="stat">12</div></div>
+<div class="card"><div>✅ Completed</div><div class="stat">11</div></div>
+<div class="card"><div>⏳ Pending</div><div class="stat">1</div></div>
+<div class="card"><div>🎧 Support</div><div class="stat">24/7</div></div>
+</div>
+<h3 class="sectiontitle">Quick Access</h3>
+<div class="grid">
+<button class="btn blue" onclick="show('order')">New Order</button>
+<button class="btn" onclick="show('wallet')">Add Funds</button>
+<button class="btn ghost" onclick="show('orders')">My Orders</button>
+<button class="btn ghost" onclick="show('support')">Support</button>
+</div>
+</section>
 
-    <section class="services">
+<section id="services" class="screen">
+<h2>Our Services</h2><p class="muted">Browse the available service categories.</p>
+<div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
+<div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
+<div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
+<div class="card service"><div class="tile"><span class="emoji">📘</span><div><strong>Facebook Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
+<div class="card service"><div class="tile"><span class="emoji">✈️</span><div><strong>Telegram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
+</section>
 
-      <div class="service">
-        <h3>YouTube Views</h3>
-        <p>
-          YouTube video view services.
-          Choose your service from the panel.
-        </p>
-      </div>
+<section id="order" class="screen">
+<h2>🛒 Place New Order</h2>
+<div class="card">
+<div class="field"><label>Select Service</label>
+<select id="service">
+<option>YouTube Views · Demo</option>
+<option>YouTube Likes · Demo</option>
+<option>Instagram Services · Demo</option>
+<option>TikTok Services · Demo</option>
+<option>Facebook Services · Demo</option>
+</select></div>
+<div class="field"><label>Public Content URL</label><input id="link" type="url" placeholder="https://..."></div>
+<div class="field"><label>Quantity</label><input id="qty" type="number" min="1" value="1000" oninput="calc()"></div>
+<div class="card" style="background:#102c35"><div class="small">ESTIMATED DEMO PRICE</div><div class="stat" id="price">₹40.00</div></div>
+<div class="notice">This is a front-end preview. No real order will be submitted and no social engagement is delivered.</div>
+<button class="btn blue" style="width:100%;margin-top:14px" onclick="alert('Demo only: connect a legitimate service provider and backend before accepting orders.')">Preview Order</button>
+</div>
+</section>
 
-      <div class="service">
-        <h3>YouTube Likes</h3>
-        <p>
-          YouTube video like services.
-          Service details are available in the panel.
-        </p>
-      </div>
+<section id="wallet" class="screen">
+<h2>💳 Wallet</h2>
+<div class="card purplebox">
+<div class="small">WALLET BALANCE · SAMPLE DATA</div>
+<div class="stat">₹125.50</div>
+<p class="small">Illustrative balance only; not real funds.</p>
+</div>
+<div class="card">
+<h3>Add Funds</h3>
+<div class="notice">Payment collection is not enabled in this prototype. Do not enter UPI PINs, OTPs, card details or passwords here.</div>
+<div class="field"><label>Amount (₹)</label><input type="number" min="1" placeholder="Enter amount"></div>
+<button class="btn blue" style="width:100%" onclick="alert('Payment gateway is not connected.')">Continue (Demo)</button>
+</div>
+<h3>Recent Transactions</h3>
+<div class="card">
+<div class="rowitem"><span>Deposit · Sample</span><span class="status">Demo</span></div>
+<div class="rowitem"><span>Order · Sample</span><span class="pill">Demo</span></div>
+</div>
+</section>
 
-      <div class="service">
-        <h3>YouTube Subscribers</h3>
-        <p>
-          YouTube channel subscriber services.
-        </p>
-      </div>
+<section id="orders" class="screen">
+<h2>📦 My Orders</h2>
+<div class="card">
+<div class="rowitem"><div><strong>#DEMO001</strong><div class="small">YouTube Views · 1K</div></div><span class="status">Completed</span></div>
+<div class="rowitem"><div><strong>#DEMO002</strong><div class="small">Instagram Service · Sample</div></div><span class="pill">In progress</span></div>
+<p class="small">Sample entries only. No real orders are stored.</p>
+</div>
+</section>
 
-    </section>
+<section id="support" class="screen">
+<h2>🎧 Support</h2>
+<div class="card" style="text-align:center">
+<div style="font-size:60px">🧑‍💻</div><h3>How can we help?</h3>
+<p class="muted">Add your verified support email or help channel here before launch.</p>
+<button class="btn blue" onclick="alert('Add your official support link in the HTML before launch.')">Contact Support · Demo</button>
+</div>
+</section>
 
-    <div class="status">
-      Website page loaded successfully!
-    </div>
+<section id="admin" class="screen">
+<h2>Admin Dashboard</h2>
+<div class="notice">Preview only. Real admin access must be protected by server-side authorization and database policies.</div>
+<div class="grid">
+<div class="card">Total Orders<div class="stat">12</div></div>
+<div class="card">Total Users<div class="stat">48</div></div>
+<div class="card">Pending Requests<div class="stat">1</div></div>
+<div class="card">Wallet Ledger<div class="stat">Demo</div></div>
+</div>
+</section>
 
-  </main>
+</main>
+<footer>© 2026 HAMID SMM PANEL · Front-end preview</footer>
+</div>
 
-  <footer>
-    © 2026 HAMID SMM PANEL
-  </footer>
+<nav class="nav"><div class="navinner">
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Home</button>
+<button data-page="services" onclick="show('services')"><span>▦</span>Services</button>
+<button data-page="order" onclick="show('order')"><span>＋</span>Order</button>
+<button data-page="wallet" onclick="show('wallet')"><span>▣</span>Wallet</button>
+<button data-page="orders" onclick="show('orders')"><span>☷</span>Orders</button>
+</div></nav>
 
+<script>
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+const page=document.getElementById(id);
+if(page)page.classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function calc(){
+const q=Math.max(0,Number(document.getElementById('qty').value)||0);
+document.getElementById('price').textContent='₹'+(q/1000*40).toFixed(2);
+}
+</script>
 </body>
 </html>
