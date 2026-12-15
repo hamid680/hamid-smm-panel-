@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,123 +32,145 @@ main{padding:18px}.screen{display:none}.screen.active{display:block}
 .notice{font-size:12px;color:#ffd98b;background:#392c17;border:1px solid #66502b;padding:12px;border-radius:12px;line-height:1.5}
 .auth{max-width:440px;margin:22px auto;text-align:center}.logoBig{font-size:50px}.auth .card{text-align:left}.small{font-size:12px;color:var(--muted)}
 footer{text-align:center;color:#8190aa;font-size:12px;padding:24px}
-#authStatus{min-height:20px;color:#ffd98b;font-size:13px;line-height:1.5}
+#authStatus,#walletStatus{min-height:20px;color:#ffd98b;font-size:13px;line-height:1.5}
 @media(min-width:760px){main{padding:26px}.grid.three{grid-template-columns:repeat(3,1fr)}.hero{text-align:left;padding:42px}}
 @media(max-width:420px){main{padding:13px}.grid{gap:9px}.card{padding:14px}.stat{font-size:21px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<div class="brand"><span class="crown">👑</span><div>HAMID<small>SMM PANEL</small></div></div>
-<button class="iconbtn" id="accountButton" onclick="openAccount()">Login / Signup</button>
-</header>
+<header><div class="brand"><span class="crown">👑</span><div>HAMID<small>SMM PANEL</small></div></div><button class="iconbtn" id="accountButton" onclick="openAccount()">Login / Signup</button></header>
 <main>
 <section id="home" class="screen active">
-<div class="hero"><div class="small">WELCOME TO HAMID SMM PANEL</div><h1>Boost Your Social Media <span class="gradient">Growth 🚀</span></h1>
-<p>Explore social media service categories and manage your account.</p><button class="btn" onclick="show('services')">Explore Services →</button>
-</div>
+<div class="hero"><div class="small">WELCOME TO HAMID SMM PANEL</div><h1>Boost Your Social Media <span class="gradient">Growth 🚀</span></h1><p>Explore social media service categories and manage your account.</p><button class="btn" onclick="show('services')">Explore Services →</button></div>
 <div class="grid three">
 <div class="card"><div class="tile"><span class="emoji">🛒</span><div><strong>New Order</strong><p>Browse services</p></div></div><button class="btn blue" style="width:100%;margin-top:12px" onclick="show('order')">Open</button></div>
 <div class="card"><div class="tile"><span class="emoji">💳</span><div><strong>Wallet</strong><p>Wallet area</p></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="show('wallet')">View Wallet</button></div>
-<div class="card"><div class="tile"><span class="emoji">📦</span><div><strong>My Orders</strong><p>Track orders</p></div></div><button class="btn ghost" style="width:100%;margin-top:12px" onclick="show('orders')">View Orders</button></div>
-</div>
+<div class="card"><div class="tile"><span class="emoji">📦</span><div><strong>My Orders</strong><p>Track orders</p></div></div><button class="btn ghost" style="width:100%;margin-top:12px" onclick="show('orders')">View Orders</button></div></div>
 <h2 class="sectiontitle">Popular Services</h2>
 <div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><span class="pill">Explore</span></div>
 <div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
 <div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
 </section>
-
-<section id="login" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>HAMID SMM PANEL</h1><p class="muted">Login to your account</p>
-<div class="card"><div class="field"><label>Email Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+<section id="login" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>HAMID SMM PANEL</h1><p class="muted">Login to your account</p><div class="card">
+<div class="field"><label>Email Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
-<button class="btn blue" style="width:100%" onclick="loginUser()">Login</button>
-<p class="small" style="text-align:center">New here? <a href="#" onclick="show('signup');return false" style="color:#66caff">Create an account</a></p>
-<div id="authStatus"></div></div></div></section>
-
-<section id="signup" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>Create Account</h1><p class="muted">Join HAMID SMM PANEL</p>
-<div class="card"><div class="field"><label>Full Name</label><input id="signupName" type="text" autocomplete="name" placeholder="Your name"></div>
+<button class="btn blue" style="width:100%" onclick="loginUser()">Login</button><p class="small" style="text-align:center">New here? <a href="#" onclick="show('signup');return false" style="color:#66caff">Create an account</a></p><div id="authStatus"></div></div></div></section>
+<section id="signup" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>Create Account</h1><p class="muted">Join HAMID SMM PANEL</p><div class="card">
+<div class="field"><label>Full Name</label><input id="signupName" type="text" autocomplete="name" placeholder="Your name"></div>
 <div class="field"><label>Email Address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field"><label>Password (at least 6 characters)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create password"></div>
-<button class="btn blue" style="width:100%" onclick="signupUser()">Create Account</button>
-<p class="small" style="text-align:center">Already registered? <a href="#" onclick="show('login');return false" style="color:#66caff">Login</a></p>
-<div id="signupStatus" class="small"></div></div></div></section>
-
-<section id="dashboard" class="screen"><h2>Dashboard</h2><div class="card purplebox"><div class="small">WALLET BALANCE</div><div class="stat">₹0.00</div><p class="small">Wallet display will be connected after account and database checks.</p><button class="btn blue" onclick="show('wallet')">＋ Add Funds</button></div>
-<div class="notice">Your account is signed in. Wallet payments and order submission are not enabled yet.</div></section>
-
+<button class="btn blue" style="width:100%" onclick="signupUser()">Create Account</button><p class="small" style="text-align:center">Already registered? <a href="#" onclick="show('login');return false" style="color:#66caff">Login</a></p><div id="signupStatus" class="small"></div></div></div></section>
+<section id="dashboard" class="screen"><h2>Dashboard</h2><div class="card purplebox"><div class="small">WALLET BALANCE</div><div class="stat" id="dashboardBalance">₹0.00</div><p class="small">Your available wallet balance.</p><button class="btn blue" onclick="show('wallet')">＋ Add Funds</button></div><div class="notice">Wallet balance is loaded from your account database.</div></section>
 <section id="services" class="screen"><h2>Our Services</h2><p class="muted">Browse the available service categories.</p>
 <div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
 <div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
 <div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
 <div class="card service"><div class="tile"><span class="emoji">📘</span><div><strong>Facebook Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
 <div class="card service"><div class="tile"><span class="emoji">✈️</span><div><strong>Telegram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div></section>
-
-<section id="order" class="screen"><h2>🛒 Place New Order</h2><div class="card"><div class="notice">Order placement is not connected yet. No order or payment will be submitted from this preview.</div>
+<section id="order" class="screen"><h2>🛒 Place New Order</h2><div class="card"><div class="notice">Order placement is not connected yet. This page is preview only.</div>
 <div class="field"><label>Select Service</label><select id="service"><option>YouTube Views</option><option>YouTube Likes</option><option>Instagram Services</option><option>TikTok Services</option><option>Facebook Services</option></select></div>
 <div class="field"><label>Public Content URL</label><input id="link" type="url" placeholder="https://..."></div><div class="field"><label>Quantity</label><input id="qty" type="number" min="1" value="1000" oninput="calc()"></div>
 <div class="card" style="background:#102c35"><div class="small">ESTIMATED PRICE (PREVIEW)</div><div class="stat" id="price">₹40.00</div></div><button class="btn blue" style="width:100%" onclick="alert('Order system is not connected yet.')">Preview Order</button></div></section>
-
-<section id="wallet" class="screen"><h2>💳 Wallet</h2><div class="card purplebox"><div class="small">WALLET BALANCE</div><div class="stat">₹0.00</div></div>
-<div class="card"><h3>Add Funds</h3><div class="notice">Payment gateway is not connected yet. Never enter your UPI PIN or OTP on this page.</div></div></section>
-
+<section id="wallet" class="screen"><h2>💳 Wallet</h2><div class="card purplebox"><div class="small">AVAILABLE WALLET BALANCE</div><div class="stat" id="walletBalance">₹0.00</div><button class="btn blue" style="margin-top:12px" onclick="loadWalletBalance()">↻ Refresh Balance</button></div>
+<div class="card"><h3>＋ Add Funds Request</h3><p class="muted small">Enter the amount you have paid and the UTR/reference number. Your request will remain pending until an admin reviews it.</p>
+<div class="field"><label>Amount (₹)</label><input id="depositAmount" type="number" min="1" max="50000" step="0.01" placeholder="Enter amount"></div>
+<div class="field"><label>UPI UTR / Transaction Reference</label><input id="depositUtr" type="text" maxlength="80" placeholder="Enter UTR number"></div>
+<button class="btn blue" style="width:100%" id="depositButton" onclick="submitDepositRequest()">Submit Add Funds Request</button>
+<div id="walletStatus" style="margin-top:12px"></div></div>
+<div class="card"><h3>My Deposit Requests</h3><div id="depositHistory" class="muted small">Login to view your requests.</div></div>
+<div class="notice">Never share your UPI PIN, OTP, password, or card PIN. This form only submits a request; it does not make or verify a payment.</div></section>
 <section id="orders" class="screen"><h2>📦 My Orders</h2><div class="card"><p class="muted">Your orders will appear here after the order system is connected.</p></div></section>
 <section id="support" class="screen"><h2>🎧 Support</h2><div class="card"><h3>How can we help?</h3><p class="muted">Support contact details will be added before launch.</p></div></section>
-<section id="admin" class="screen"><h2>Admin Dashboard</h2><div class="notice">Admin tools are not connected. Access must be secured with database authorization.</div></section>
-</main>
-<footer>© 2026 HAMID SMM PANEL</footer></div>
+<section id="admin" class="screen"><h2>Admin Dashboard</h2><div class="notice">Admin tools are not connected. Payment approvals must be performed through a secured admin-only database function.</div></section>
+</main><footer>© 2026 HAMID SMM PANEL</footer></div>
 <nav class="nav"><div class="navinner">
-<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Home</button>
-<button data-page="services" onclick="show('services')"><span>▦</span>Services</button>
-<button data-page="order" onclick="show('order')"><span>＋</span>Order</button>
-<button data-page="wallet" onclick="show('wallet')"><span>▣</span>Wallet</button>
-<button data-page="orders" onclick="show('orders')"><span>☷</span>Orders</button>
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Home</button><button data-page="services" onclick="show('services')"><span>▦</span>Services</button><button data-page="order" onclick="show('order')"><span>＋</span>Order</button><button data-page="wallet" onclick="show('wallet')"><span>▣</span>Wallet</button><button data-page="orders" onclick="show('orders')"><span>☷</span>Orders</button>
 </div></nav>
 <script>
-const SUPABASE_URL = 'https://matxhmjpncwwcpzmcjgr.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL='https://matxhmjpncwwcpzmcjgr.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_vkWlnEro7wE_e8n-Xlt_Q_dRwlkLzg';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 function show(id){
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- const page=document.getElementById(id); if(page)page.classList.add('active');
+ const page=document.getElementById(id);if(page)page.classList.add('active');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='wallet'){loadWalletBalance();loadDepositHistory();}
+ if(id==='dashboard')loadWalletBalance();
 }
 function openAccount(){show('login')}
 function setAuthMessage(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg}
+function money(v){return '₹'+Number(v||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 async function signupUser(){
- const name=document.getElementById('signupName').value.trim();
- const email=document.getElementById('signupEmail').value.trim();
- const password=document.getElementById('signupPassword').value;
+ const name=document.getElementById('signupName').value.trim(),email=document.getElementById('signupEmail').value.trim(),password=document.getElementById('signupPassword').value;
  if(!name||!email||password.length<6){setAuthMessage('signupStatus','Please enter your name, valid email and a password with at least 6 characters.');return}
  setAuthMessage('signupStatus','Creating account...');
  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});
  if(error){setAuthMessage('signupStatus',error.message);return}
- if(data.session){setAuthMessage('signupStatus','Account created and logged in.');show('dashboard');updateAccountButton(data.user)}
- else{setAuthMessage('signupStatus','Account created. Check your email for the confirmation link, then log in.')}
+ if(data.session){setAuthMessage('signupStatus','Account created and logged in.');updateAccountButton(data.user);show('dashboard');await loadWalletBalance()}
+ else setAuthMessage('signupStatus','Account created. Check your email for the confirmation link, then log in.');
 }
 async function loginUser(){
- const email=document.getElementById('loginEmail').value.trim();
- const password=document.getElementById('loginPassword').value;
+ const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
  if(!email||!password){setAuthMessage('authStatus','Enter your email and password.');return}
  setAuthMessage('authStatus','Logging in...');
  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error){setAuthMessage('authStatus',error.message);return}
- setAuthMessage('authStatus','Login successful.');
- updateAccountButton(data.user);show('dashboard');
+ setAuthMessage('authStatus','Login successful.');updateAccountButton(data.user);show('dashboard');await loadWalletBalance();
 }
-function updateAccountButton(user){
- const b=document.getElementById('accountButton');
- b.textContent=user?'Account / Logout':'Login / Signup';
- b.onclick=user?logoutUser:openAccount;
+function updateAccountButton(user){const b=document.getElementById('accountButton');b.textContent=user?'Account / Logout':'Login / Signup';b.onclick=user?logoutUser:openAccount}
+async function logoutUser(){await supabaseClient.auth.signOut();updateAccountButton(null);document.getElementById('walletBalance').textContent='₹0.00';document.getElementById('dashboardBalance').textContent='₹0.00';show('home')}
+async function currentUser(){const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user)return null;return data.user}
+async function loadWalletBalance(){
+ const wallet=document.getElementById('walletBalance'),dash=document.getElementById('dashboardBalance');
+ wallet.textContent='Loading...';dash.textContent='Loading...';
+ const user=await currentUser();
+ if(!user){wallet.textContent='Login Required';dash.textContent='Login Required';return}
+ const {data,error}=await supabaseClient.rpc('get_my_wallet_balance');
+ if(error){wallet.textContent='Unavailable';dash.textContent='Unavailable';setAuthMessage('walletStatus','Wallet error: '+error.message);return}
+ const raw=(data&&typeof data==='object'&&data.balance!==undefined)?data.balance:data;
+ const formatted=money(raw);wallet.textContent=formatted;dash.textContent=formatted;
 }
-async function logoutUser(){await supabaseClient.auth.signOut();updateAccountButton(null);show('home')}
+async function submitDepositRequest(){
+ const status=document.getElementById('walletStatus'),button=document.getElementById('depositButton');
+ const amount=Number(document.getElementById('depositAmount').value),utr=document.getElementById('depositUtr').value.trim();
+ const user=await currentUser();
+ if(!user){status.textContent='Please login before submitting a request.';show('login');return}
+ if(!Number.isFinite(amount)||amount<1||amount>50000){status.textContent='Enter an amount between ₹1 and ₹50,000.';return}
+ if(!/^[A-Za-z0-9-]{6,80}$/.test(utr)){status.textContent='Enter a valid UTR/reference number (6–80 letters or numbers).';return}
+ button.disabled=true;button.textContent='Submitting...';status.textContent='Sending request...';
+ try{
+  const {data,error}=await supabaseClient.from('payment_requests').insert([{user_id:user.id,amount:amount,utr:utr,status:'Pending'}]).select('id').single();
+  if(error)throw error;
+  status.textContent='Request submitted. Request ID: '+data.id+'. It will be credited only after admin approval.';
+  document.getElementById('depositAmount').value='';document.getElementById('depositUtr').value='';
+  await loadDepositHistory();
+ }catch(e){status.textContent='Could not submit request: '+e.message+'. Check payment_requests columns and INSERT policy in Supabase.'}
+ finally{button.disabled=false;button.textContent='Submit Add Funds Request'}
+}
+async function loadDepositHistory(){
+ const box=document.getElementById('depositHistory'),user=await currentUser();
+ if(!user){box.textContent='Login to view your requests.';return}
+ box.textContent='Loading...';
+ const {data,error}=await supabaseClient.from('payment_requests').select('id,amount,utr,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+ if(error){box.textContent='Could not load requests: '+error.message;return}
+ if(!data||!data.length){box.textContent='No deposit requests yet.';return}
+ box.innerHTML='';
+ data.forEach(r=>{
+  const item=document.createElement('div');item.className='rowitem';
+  const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=money(r.amount);const detail=document.createElement('div');detail.className='small';detail.textContent='Request #'+r.id+' · UTR '+r.utr;
+  left.append(strong,detail);const badge=document.createElement('span');badge.className='status';badge.textContent=r.status||'Pending';item.append(left,badge);box.appendChild(item);
+ });
+}
+function calc(){const q=Math.max(0,Number(document.getElementById('qty').value)||0);document.getElementById('price').textContent=money(q/1000*40)}
 async function checkSession(){
  const {data}=await supabaseClient.auth.getSession();
- if(data.session)updateAccountButton(data.session.user);
+ if(data.session){updateAccountButton(data.session.user);loadWalletBalance()}
 }
-function calc(){const q=Math.max(0,Number(document.getElementById('qty').value)||0);document.getElementById('price').textContent='₹'+(q/1000*40).toFixed(2)}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{updateAccountButton(session?.user||null);if(session?.user){loadWalletBalance()}});
 checkSession();
 </script>
 </body></html>
+                                                                                   
