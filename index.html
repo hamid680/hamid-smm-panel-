@@ -2,174 +2,666 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAMID SMM PANEL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#080d1d;--panel:#111b31;--panel2:#1a2742;--purple:#741cff;--blue:#0875ff;--cyan:#36c5ff;--text:#f7f9ff;--muted:#aebbd2;--line:#2b3b59}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:1100px;margin:auto;min-height:100vh;padding-bottom:84px}
-header{height:70px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:#0b1123;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900}.crown{font-size:30px}.brand small{display:block;font-size:11px;color:var(--muted)}
+:root{
+--bg:#080d1d;--panel:#111b31;--panel2:#1a2742;
+--purple:#741cff;--blue:#0875ff;--cyan:#36c5ff;
+--text:#f7f9ff;--muted:#aebbd2;--line:#2b3b59
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1100px;margin:auto;min-height:100vh;padding-bottom:85px}
+header{
+min-height:70px;padding:12px 18px;display:flex;
+align-items:center;justify-content:space-between;
+background:#0b1123;border-bottom:1px solid var(--line);
+position:sticky;top:0;z-index:5
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.crown{font-size:30px}
 .iconbtn{background:var(--panel2);color:white;border-radius:12px;padding:10px 13px}
-main{padding:18px}.screen{display:none}.screen.active{display:block}
-.hero{padding:28px 22px;border-radius:24px;background:linear-gradient(140deg,#15102d,#25105c 55%,#092d69);border:1px solid #48318b;text-align:center;margin:10px 0 18px}
-.hero h1{font-size:clamp(28px,6vw,46px);margin:8px 0}.gradient{background:linear-gradient(90deg,#a94dff,#45caff);-webkit-background-clip:text;color:transparent}
-.hero p,.muted{color:var(--muted);line-height:1.6}.btn{padding:13px 18px;border-radius:13px;color:#fff;background:linear-gradient(90deg,var(--purple),#4b5dff);font-weight:800}
-.btn.blue{background:linear-gradient(90deg,#0875ff,#00a6ff)}.btn.ghost{background:#253553;border:1px solid #3a4d70}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
-.card h3{margin:0 0 8px}.stat{font-size:25px;font-weight:900;margin-top:8px}.purplebox{background:linear-gradient(130deg,#5010c9,#8b20ff);border:0}
-.tile{display:flex;align-items:center;gap:12px}.tile .emoji{font-size:27px}.tile p{margin:4px 0;color:var(--muted);font-size:13px}
-.sectiontitle{margin:22px 0 12px;font-size:20px}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
-.field input,.field select{width:100%;padding:13px;border:1px solid #405276;background:#0d1629;color:white;border-radius:12px;outline:none}
-.field input:focus,.field select:focus{border-color:var(--cyan)}.service{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pill{font-size:11px;color:#b9eaff;background:#123b5d;border-radius:20px;padding:5px 9px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1123;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10}
-.navinner{width:min(100%,700px);display:grid;grid-template-columns:repeat(5,1fr)}.nav button{background:none;color:#aab8d1;padding:10px 3px 9px;font-size:11px}
-.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#d58aff}
-.rowitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
-.status{font-size:11px;border-radius:20px;padding:5px 9px;background:#123c32;color:#62e6b2}
-.notice{font-size:12px;color:#ffd98b;background:#392c17;border:1px solid #66502b;padding:12px;border-radius:12px;line-height:1.5}
-.auth{max-width:440px;margin:22px auto;text-align:center}.logoBig{font-size:50px}.auth .card{text-align:left}.small{font-size:12px;color:var(--muted)}
+main{padding:16px}
+.screen{display:none}
+.screen.active{display:block}
+.hero{
+padding:28px 22px;border-radius:24px;text-align:center;
+background:linear-gradient(140deg,#15102d,#25105c,#092d69);
+border:1px solid #48318b;margin:10px 0 18px
+}
+.hero h1{font-size:clamp(28px,6vw,46px);margin:8px 0}
+.gradient{
+background:linear-gradient(90deg,#a94dff,#45caff);
+-webkit-background-clip:text;color:transparent
+}
+.muted{color:var(--muted);line-height:1.6}
+.btn{
+padding:13px 18px;border-radius:13px;color:white;
+background:linear-gradient(90deg,var(--purple),#4b5dff);
+font-weight:800
+}
+.btn.blue{background:linear-gradient(90deg,#0875ff,#00a6ff)}
+.btn.ghost{background:#253553;border:1px solid #3a4d70}
+.btn:disabled{opacity:.6;cursor:wait}
+.full{width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{
+background:linear-gradient(145deg,var(--panel2),var(--panel));
+border:1px solid var(--line);border-radius:18px;
+padding:17px;margin-bottom:14px
+}
+.card h3{margin:0 0 8px}
+.stat{font-size:26px;font-weight:900;margin:8px 0}
+.purplebox{background:linear-gradient(130deg,#5010c9,#8b20ff);border:0}
+.tile{display:flex;align-items:center;gap:12px}
+.emoji{font-size:27px}
+.tile p{margin:4px 0;color:var(--muted);font-size:13px}
+.sectiontitle{margin:22px 0 12px;font-size:20px}
+.field{margin:13px 0}
+.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+.field input,.field select{
+width:100%;padding:13px;border:1px solid #405276;
+background:#0d1629;color:white;border-radius:12px;outline:none
+}
+.field input:focus,.field select:focus{border-color:var(--cyan)}
+.service{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav{
+position:fixed;bottom:0;left:0;right:0;background:#0b1123;
+border-top:1px solid var(--line);display:flex;
+justify-content:center;z-index:10
+}
+.navinner{width:min(100%,700px);display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{background:none;color:#aab8d1;padding:10px 3px;font-size:11px}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}
+.nav button.active{color:#d58aff}
+.rowitem{
+display:flex;justify-content:space-between;gap:10px;
+align-items:center;padding:13px 0;border-bottom:1px solid var(--line)
+}
+.status{font-size:12px;color:#b9eaff;background:#123b5d;border-radius:20px;padding:5px 9px}
+.notice{
+font-size:13px;color:#ffd98b;background:#392c17;
+border:1px solid #66502b;padding:12px;border-radius:12px;line-height:1.5
+}
+.auth{max-width:440px;margin:22px auto;text-align:center}
+.auth .card{text-align:left}
+.logoBig{font-size:50px}
+.small{font-size:12px;color:var(--muted)}
+.message{color:#ffd98b;font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-top:10px}
+a{color:#66caff}
 footer{text-align:center;color:#8190aa;font-size:12px;padding:24px}
-#authStatus,#walletStatus{min-height:20px;color:#ffd98b;font-size:13px;line-height:1.5}
-@media(min-width:760px){main{padding:26px}.grid.three{grid-template-columns:repeat(3,1fr)}.hero{text-align:left;padding:42px}}
-@media(max-width:420px){main{padding:13px}.grid{gap:9px}.card{padding:14px}.stat{font-size:21px}}
+@media(min-width:760px){
+main{padding:26px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.hero{text-align:left;padding:42px}
+}
+@media(max-width:420px){
+main{padding:12px}
+.grid{gap:8px}
+.card{padding:14px}
+.stat{font-size:22px}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
-<header><div class="brand"><span class="crown">👑</span><div>HAMID<small>SMM PANEL</small></div></div><button class="iconbtn" id="accountButton" onclick="openAccount()">Login / Signup</button></header>
+<header>
+<div class="brand">
+<span class="crown">👑</span>
+<div>HAMID<small>SMM PANEL</small></div>
+</div>
+<button class="iconbtn" id="accountButton" onclick="openAccount()">
+Login / Signup
+</button>
+</header>
+
 <main>
 <section id="home" class="screen active">
-<div class="hero"><div class="small">WELCOME TO HAMID SMM PANEL</div><h1>Boost Your Social Media <span class="gradient">Growth 🚀</span></h1><p>Explore social media service categories and manage your account.</p><button class="btn" onclick="show('services')">Explore Services →</button></div>
+<div class="hero">
+<div class="small">WELCOME TO HAMID SMM PANEL</div>
+<h1>Boost Your Social Media <span class="gradient">Growth 🚀</span></h1>
+<p class="muted">Explore services and manage your account.</p>
+<button class="btn" onclick="show('services')">Explore Services →</button>
+</div>
+
 <div class="grid three">
-<div class="card"><div class="tile"><span class="emoji">🛒</span><div><strong>New Order</strong><p>Browse services</p></div></div><button class="btn blue" style="width:100%;margin-top:12px" onclick="show('order')">Open</button></div>
-<div class="card"><div class="tile"><span class="emoji">💳</span><div><strong>Wallet</strong><p>Wallet area</p></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="show('wallet')">View Wallet</button></div>
-<div class="card"><div class="tile"><span class="emoji">📦</span><div><strong>My Orders</strong><p>Track orders</p></div></div><button class="btn ghost" style="width:100%;margin-top:12px" onclick="show('orders')">View Orders</button></div></div>
+<div class="card">
+<div class="tile"><span class="emoji">🛒</span><div><strong>New Order</strong><p>Browse services</p></div></div>
+<button class="btn blue full" onclick="show('order')">Open</button>
+</div>
+<div class="card">
+<div class="tile"><span class="emoji">💳</span><div><strong>Wallet</strong><p>Wallet balance</p></div></div>
+<button class="btn full" onclick="show('wallet')">View Wallet</button>
+</div>
+<div class="card">
+<div class="tile"><span class="emoji">📦</span><div><strong>My Orders</strong><p>Track orders</p></div></div>
+<button class="btn ghost full" onclick="show('orders')">View Orders</button>
+</div>
+</div>
 <h2 class="sectiontitle">Popular Services</h2>
-<div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><span class="pill">Explore</span></div>
-<div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
-<div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><span class="pill">Explore</span></div>
+<div class="card service">
+<div class="tile"><span class="emoji">▶️</span><strong>YouTube Services</strong></div>
+<button class="btn blue" onclick="show('services')">Explore</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">📸</span><strong>Instagram Services</strong></div>
+<button class="btn blue" onclick="show('services')">Explore</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">🎵</span><strong>TikTok Services</strong></div>
+<button class="btn blue" onclick="show('services')">Explore</button>
+</div>
 </section>
-<section id="login" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>HAMID SMM PANEL</h1><p class="muted">Login to your account</p><div class="card">
-<div class="field"><label>Email Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
-<button class="btn blue" style="width:100%" onclick="loginUser()">Login</button><p class="small" style="text-align:center">New here? <a href="#" onclick="show('signup');return false" style="color:#66caff">Create an account</a></p><div id="authStatus"></div></div></div></section>
-<section id="signup" class="screen"><div class="auth"><div class="logoBig">👑</div><h1>Create Account</h1><p class="muted">Join HAMID SMM PANEL</p><div class="card">
-<div class="field"><label>Full Name</label><input id="signupName" type="text" autocomplete="name" placeholder="Your name"></div>
-<div class="field"><label>Email Address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label>Password (at least 6 characters)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create password"></div>
-<button class="btn blue" style="width:100%" onclick="signupUser()">Create Account</button><p class="small" style="text-align:center">Already registered? <a href="#" onclick="show('login');return false" style="color:#66caff">Login</a></p><div id="signupStatus" class="small"></div></div></div></section>
-<section id="dashboard" class="screen"><h2>Dashboard</h2><div class="card purplebox"><div class="small">WALLET BALANCE</div><div class="stat" id="dashboardBalance">₹0.00</div><p class="small">Your available wallet balance.</p><button class="btn blue" onclick="show('wallet')">＋ Add Funds</button></div><div class="notice">Wallet balance is loaded from your account database.</div></section>
-<section id="services" class="screen"><h2>Our Services</h2><p class="muted">Browse the available service categories.</p>
-<div class="card service"><div class="tile"><span class="emoji">▶️</span><div><strong>YouTube Services</strong><p>Views, likes and channel services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
-<div class="card service"><div class="tile"><span class="emoji">📸</span><div><strong>Instagram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
-<div class="card service"><div class="tile"><span class="emoji">🎵</span><div><strong>TikTok Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
-<div class="card service"><div class="tile"><span class="emoji">📘</span><div><strong>Facebook Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div>
-<div class="card service"><div class="tile"><span class="emoji">✈️</span><div><strong>Telegram Services</strong><p>Social media services</p></div></div><button class="btn blue" onclick="show('order')">Select</button></div></section>
-<section id="order" class="screen"><h2>🛒 Place New Order</h2><div class="card"><div class="notice">Order placement is not connected yet. This page is preview only.</div>
-<div class="field"><label>Select Service</label><select id="service"><option>YouTube Views</option><option>YouTube Likes</option><option>Instagram Services</option><option>TikTok Services</option><option>Facebook Services</option></select></div>
-<div class="field"><label>Public Content URL</label><input id="link" type="url" placeholder="https://..."></div><div class="field"><label>Quantity</label><input id="qty" type="number" min="1" value="1000" oninput="calc()"></div>
-<div class="card" style="background:#102c35"><div class="small">ESTIMATED PRICE (PREVIEW)</div><div class="stat" id="price">₹40.00</div></div><button class="btn blue" style="width:100%" onclick="alert('Order system is not connected yet.')">Preview Order</button></div></section>
-<section id="wallet" class="screen"><h2>💳 Wallet</h2><div class="card purplebox"><div class="small">AVAILABLE WALLET BALANCE</div><div class="stat" id="walletBalance">₹0.00</div><button class="btn blue" style="margin-top:12px" onclick="loadWalletBalance()">↻ Refresh Balance</button></div>
-<div class="card"><h3>＋ Add Funds Request</h3><p class="muted small">Enter the amount you have paid and the UTR/reference number. Your request will remain pending until an admin reviews it.</p>
-<div class="field"><label>Amount (₹)</label><input id="depositAmount" type="number" min="1" max="50000" step="0.01" placeholder="Enter amount"></div>
-<div class="field"><label>UPI UTR / Transaction Reference</label><input id="depositUtr" type="text" maxlength="80" placeholder="Enter UTR number"></div>
-<button class="btn blue" style="width:100%" id="depositButton" onclick="submitDepositRequest()">Submit Add Funds Request</button>
-<div id="walletStatus" style="margin-top:12px"></div></div>
-<div class="card"><h3>My Deposit Requests</h3><div id="depositHistory" class="muted small">Login to view your requests.</div></div>
-<div class="notice">Never share your UPI PIN, OTP, password, or card PIN. This form only submits a request; it does not make or verify a payment.</div></section>
-<section id="orders" class="screen"><h2>📦 My Orders</h2><div class="card"><p class="muted">Your orders will appear here after the order system is connected.</p></div></section>
-<section id="support" class="screen"><h2>🎧 Support</h2><div class="card"><h3>How can we help?</h3><p class="muted">Support contact details will be added before launch.</p></div></section>
-<section id="admin" class="screen"><h2>Admin Dashboard</h2><div class="notice">Admin tools are not connected. Payment approvals must be performed through a secured admin-only database function.</div></section>
-</main><footer>© 2026 HAMID SMM PANEL</footer></div>
-<nav class="nav"><div class="navinner">
-<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Home</button><button data-page="services" onclick="show('services')"><span>▦</span>Services</button><button data-page="order" onclick="show('order')"><span>＋</span>Order</button><button data-page="wallet" onclick="show('wallet')"><span>▣</span>Wallet</button><button data-page="orders" onclick="show('orders')"><span>☷</span>Orders</button>
-</div></nav>
+
+<section id="login" class="screen">
+<div class="auth">
+<div class="logoBig">👑</div>
+<h1>HAMID SMM PANEL</h1>
+<p class="muted">Login to your account</p>
+<div class="card">
+<div class="field">
+<label>Email Address</label>
+<input id="loginEmail" type="email" autocomplete="email" placeholder="Email address">
+</div>
+<div class="field">
+<label>Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+</div>
+<button class="btn blue full" id="loginBtn" onclick="loginUser()">Login</button>
+<p class="small" style="text-align:center">
+New here? <a href="#" onclick="show('signup');return false">Create an account</a>
+</p>
+<div class="message" id="authStatus" role="status"></div>
+</div>
+</div>
+</section>
+
+<section id="signup" class="screen">
+<div class="auth">
+<div class="logoBig">👑</div>
+<h1>Create Account</h1>
+<div class="card">
+<div class="field"><label>Full Name</label>
+<input id="signupName" autocomplete="name" placeholder="Your name"></div>
+<div class="field"><label>Email Address</label>
+<input id="signupEmail" type="email" autocomplete="email" placeholder="Email"></div>
+<div class="field"><label>Password</label>
+<input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+<button class="btn blue full" id="signupBtn" onclick="signupUser()">Create Account</button>
+<p class="small" style="text-align:center">
+Already registered? <a href="#" onclick="show('login');return false">Login</a>
+</p>
+<div class="message" id="signupStatus" role="status"></div>
+</div>
+</div>
+</section>
+
+<section id="dashboard" class="screen">
+<h2>Dashboard</h2>
+<div class="card purplebox">
+<div class="small">WALLET BALANCE</div>
+<div class="stat" id="dashboardBalance">Loading...</div>
+<button class="btn blue" onclick="show('wallet')">＋ Add Funds</button>
+</div>
+<div class="card">
+<h3>My Account</h3>
+<p id="accountEmail" class="muted"></p>
+<button class="btn ghost" onclick="logoutUser()">Logout</button>
+</div>
+<div class="card">
+<button class="btn full" onclick="show('services')">Explore Services</button>
+</div>
+</section>
+
+<section id="services" class="screen">
+<h2>Our Services</h2>
+<div class="card service">
+<div class="tile"><span class="emoji">▶️</span><strong>YouTube Services</strong></div>
+<button class="btn blue" onclick="show('order')">Select</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">📸</span><strong>Instagram Services</strong></div>
+<button class="btn blue" onclick="show('order')">Select</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">🎵</span><strong>TikTok Services</strong></div>
+<button class="btn blue" onclick="show('order')">Select</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">📘</span><strong>Facebook Services</strong></div>
+<button class="btn blue" onclick="show('order')">Select</button>
+</div>
+<div class="card service">
+<div class="tile"><span class="emoji">✈️</span><strong>Telegram Services</strong></div>
+<button class="btn blue" onclick="show('order')">Select</button>
+</div>
+</section>
+
+<section id="order" class="screen">
+<h2>🛒 New Order</h2>
+<div class="card">
+<div class="notice">Preview only. Live order processing is not connected.</div>
+<div class="field">
+<label>Select Service</label>
+<select id="service">
+<option>YouTube Views</option>
+<option>YouTube Likes</option>
+<option>Instagram Services</option>
+<option>TikTok Services</option>
+<option>Facebook Services</option>
+</select>
+</div>
+<div class="field"><label>Public Content URL</label>
+<input id="link" type="url" placeholder="https://..."></div>
+<div class="field"><label>Quantity</label>
+<input id="qty" type="number" min="1" value="1000" oninput="calc()"></div>
+<div class="card">
+<div class="small">ESTIMATED PRICE</div>
+<div class="stat" id="price">₹40.00</div>
+</div>
+</div>
+</section>
+
+<section id="wallet" class="screen">
+<h2>💳 Wallet</h2>
+<div class="card purplebox">
+<div class="small">AVAILABLE WALLET BALANCE</div>
+<div class="stat" id="walletBalance">Login Required</div>
+<button class="btn blue" onclick="loadWalletBalance()">↻ Refresh Balance</button>
+</div>
+<div class="card">
+<h3>＋ Add Funds Request</h3>
+<p class="muted small">Submit a payment reference for admin review. This form does not make or verify a payment.</p>
+<div class="field"><label>Amount (₹)</label>
+<input id="depositAmount" type="number" min="1" max="50000" step="0.01" placeholder="Enter amount"></div>
+<div class="field"><label>UPI UTR / Reference</label>
+<input id="depositUtr" maxlength="80" placeholder="Transaction reference"></div>
+<button class="btn blue full" id="depositButton" onclick="submitDepositRequest()">Submit Request</button>
+<div class="message" id="walletStatus" role="status"></div>
+</div>
+<div class="card">
+<h3>My Deposit Requests</h3>
+<div id="depositHistory" class="muted small">Login to view requests.</div>
+</div>
+<div class="notice">Never share your UPI PIN, OTP or password.</div>
+</section>
+
+<section id="orders" class="screen">
+<h2>📦 My Orders</h2>
+<div class="card">
+<div id="orderHistory" class="muted">Login to view orders.</div>
+</div>
+</section>
+
+<section id="admin" class="screen">
+<h2>Admin Dashboard</h2>
+<div class="notice">Admin approval tools require a secured database connection. Manage requests in Supabase until the admin tools are connected.</div>
+</section>
+
+</main>
+<footer>© 2026 HAMID SMM PANEL</footer>
+</div>
+
+<nav class="nav">
+<div class="navinner">
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Home</button>
+<button data-page="services" onclick="show('services')"><span>▦</span>Services</button>
+<button data-page="order" onclick="show('order')"><span>＋</span>Order</button>
+<button data-page="wallet" onclick="show('wallet')"><span>▣</span>Wallet</button>
+<button data-page="orders" onclick="show('orders')"><span>☷</span>Orders</button>
+</div>
+</nav>
+
 <script>
-const SUPABASE_URL='https://matxhmjpncwwcpzmcjgr.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_vkWlnEro7wE_e8n-Xlt_Q_dRwlkLzg';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SUPABASE_URL =
+'https://matxhmjpncwwcpzmcjgr.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg';
+
+let db = null;
+let activeUser = null;
+
+function el(id){
+return document.getElementById(id);
+}
+
+function msg(id,text){
+el(id).textContent=text;
+}
+
+function money(value){
+return '₹'+Number(value).toLocaleString('en-IN',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+}
 
 function show(id){
- document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- const page=document.getElementById(id);if(page)page.classList.add('active');
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- window.scrollTo({top:0,behavior:'smooth'});
- if(id==='wallet'){loadWalletBalance();loadDepositHistory();}
- if(id==='dashboard')loadWalletBalance();
+document.querySelectorAll('.screen').forEach(s=>{
+s.classList.toggle('active',s.id===id);
+});
+document.querySelectorAll('.nav button').forEach(b=>{
+b.classList.toggle('active',b.dataset.page===id);
+});
+window.scrollTo(0,0);
+
+if(id==='wallet'){
+loadWalletBalance();
+loadDepositHistory();
 }
-function openAccount(){show('login')}
-function setAuthMessage(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg}
-function money(v){return '₹'+Number(v||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
-async function signupUser(){
- const name=document.getElementById('signupName').value.trim(),email=document.getElementById('signupEmail').value.trim(),password=document.getElementById('signupPassword').value;
- if(!name||!email||password.length<6){setAuthMessage('signupStatus','Please enter your name, valid email and a password with at least 6 characters.');return}
- setAuthMessage('signupStatus','Creating account...');
- const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});
- if(error){setAuthMessage('signupStatus',error.message);return}
- if(data.session){setAuthMessage('signupStatus','Account created and logged in.');updateAccountButton(data.user);show('dashboard');await loadWalletBalance()}
- else setAuthMessage('signupStatus','Account created. Check your email for the confirmation link, then log in.');
+if(id==='dashboard') loadWalletBalance();
+if(id==='orders') loadOrders();
 }
+
+function openAccount(){
+show(activeUser?'dashboard':'login');
+}
+
+function updateAccount(user){
+activeUser=user||null;
+el('accountButton').textContent=user?'My Account':'Login / Signup';
+el('accountEmail').textContent=user?user.email:'';
+if(!user){
+msg('walletBalance','Login Required');
+msg('dashboardBalance','Login Required');
+msg('depositHistory','Login to view requests.');
+msg('orderHistory','Login to view orders.');
+}
+}
+
+function friendlyError(error){
+const text=error?.message||'Connection failed';
+if(/invalid api key/i.test(text)){
+return 'Invalid API key. Check the project URL and its current publishable key in Supabase.';
+}
+return text;
+}
+
+function ready(){
+if(db) return true;
+msg('authStatus','Supabase could not load. Check internet connection.');
+return false;
+}
+
 async function loginUser(){
- const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
- if(!email||!password){setAuthMessage('authStatus','Enter your email and password.');return}
- setAuthMessage('authStatus','Logging in...');
- const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){setAuthMessage('authStatus',error.message);return}
- setAuthMessage('authStatus','Login successful.');updateAccountButton(data.user);show('dashboard');await loadWalletBalance();
+if(!ready()) return;
+
+const email=el('loginEmail').value.trim();
+const password=el('loginPassword').value;
+
+if(!email||!password){
+msg('authStatus','Enter email and password.');
+return;
 }
-function updateAccountButton(user){const b=document.getElementById('accountButton');b.textContent=user?'Account / Logout':'Login / Signup';b.onclick=user?logoutUser:openAccount}
-async function logoutUser(){await supabaseClient.auth.signOut();updateAccountButton(null);document.getElementById('walletBalance').textContent='₹0.00';document.getElementById('dashboardBalance').textContent='₹0.00';show('home')}
-async function currentUser(){const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user)return null;return data.user}
+
+const btn=el('loginBtn');
+btn.disabled=true;
+msg('authStatus','Logging in...');
+
+try{
+const {data,error}=await db.auth.signInWithPassword({
+email,password
+});
+if(error) throw error;
+
+updateAccount(data.user);
+el('loginPassword').value='';
+msg('authStatus','');
+show('dashboard');
+}catch(error){
+msg('authStatus',friendlyError(error));
+}finally{
+btn.disabled=false;
+}
+}
+
+async function signupUser(){
+if(!ready()) return;
+
+const name=el('signupName').value.trim();
+const email=el('signupEmail').value.trim();
+const password=el('signupPassword').value;
+
+if(!name||!email||password.length<6){
+msg('signupStatus','Enter name, email and a password of at least 6 characters.');
+return;
+}
+
+const btn=el('signupBtn');
+btn.disabled=true;
+msg('signupStatus','Creating account...');
+
+try{
+const {data,error}=await db.auth.signUp({
+email,password,
+options:{data:{full_name:name}}
+});
+if(error) throw error;
+
+if(data.session){
+updateAccount(data.user);
+el('signupPassword').value='';
+show('dashboard');
+}else{
+msg('signupStatus','Check your email for the confirmation link, then login.');
+}
+}catch(error){
+msg('signupStatus',friendlyError(error));
+}finally{
+btn.disabled=false;
+}
+}
+
+async function logoutUser(){
+if(!db) return;
+try{
+const {error}=await db.auth.signOut();
+if(error) throw error;
+updateAccount(null);
+show('home');
+}catch(error){
+alert(friendlyError(error));
+}
+}
+
 async function loadWalletBalance(){
- const wallet=document.getElementById('walletBalance'),dash=document.getElementById('dashboardBalance');
- wallet.textContent='Loading...';dash.textContent='Loading...';
- const user=await currentUser();
- if(!user){wallet.textContent='Login Required';dash.textContent='Login Required';return}
- const {data,error}=await supabaseClient.rpc('get_my_wallet_balance');
- if(error){wallet.textContent='Unavailable';dash.textContent='Unavailable';setAuthMessage('walletStatus','Wallet error: '+error.message);return}
- const raw=(data&&typeof data==='object'&&data.balance!==undefined)?data.balance:data;
- const formatted=money(raw);wallet.textContent=formatted;dash.textContent=formatted;
+if(!db||!activeUser){
+msg('walletBalance','Login Required');
+msg('dashboardBalance','Login Required');
+return;
 }
+
+msg('walletBalance','Loading...');
+msg('dashboardBalance','Loading...');
+
+try{
+const {data,error}=await db.rpc('get_my_wallet_balance');
+if(error) throw error;
+
+let value=data;
+if(Array.isArray(value)) value=value[0];
+if(value&&typeof value==='object') value=value.balance;
+
+if(value===null||value===undefined||!Number.isFinite(Number(value))){
+throw new Error('Wallet function returned an invalid balance.');
+}
+
+msg('walletBalance',money(value));
+msg('dashboardBalance',money(value));
+}catch(error){
+msg('walletBalance','Unavailable');
+msg('dashboardBalance','Unavailable');
+msg('walletStatus','Wallet error: '+friendlyError(error));
+}
+}
+
 async function submitDepositRequest(){
- const status=document.getElementById('walletStatus'),button=document.getElementById('depositButton');
- const amount=Number(document.getElementById('depositAmount').value),utr=document.getElementById('depositUtr').value.trim();
- const user=await currentUser();
- if(!user){status.textContent='Please login before submitting a request.';show('login');return}
- if(!Number.isFinite(amount)||amount<1||amount>50000){status.textContent='Enter an amount between ₹1 and ₹50,000.';return}
- if(!/^[A-Za-z0-9-]{6,80}$/.test(utr)){status.textContent='Enter a valid UTR/reference number (6–80 letters or numbers).';return}
- button.disabled=true;button.textContent='Submitting...';status.textContent='Sending request...';
- try{
-  const {data,error}=await supabaseClient.from('payment_requests').insert([{user_id:user.id,amount:amount,utr:utr,status:'Pending'}]).select('id').single();
-  if(error)throw error;
-  status.textContent='Request submitted. Request ID: '+data.id+'. It will be credited only after admin approval.';
-  document.getElementById('depositAmount').value='';document.getElementById('depositUtr').value='';
-  await loadDepositHistory();
- }catch(e){status.textContent='Could not submit request: '+e.message+'. Check payment_requests columns and INSERT policy in Supabase.'}
- finally{button.disabled=false;button.textContent='Submit Add Funds Request'}
+if(!db||!activeUser){
+show('login');
+msg('authStatus','Login before submitting a request.');
+return;
 }
+
+const amount=Number(el('depositAmount').value);
+const utr=el('depositUtr').value.trim();
+
+if(!Number.isFinite(amount)||amount<1||amount>50000){
+msg('walletStatus','Enter an amount between ₹1 and ₹50,000.');
+return;
+}
+
+if(!/^[A-Za-z0-9-]{6,80}$/.test(utr)){
+msg('walletStatus','Enter a valid transaction reference.');
+return;
+}
+
+const btn=el('depositButton');
+btn.disabled=true;
+msg('walletStatus','Submitting...');
+
+try{
+const {error}=await db.from('payment_requests').insert({
+user_id:activeUser.id,
+amount:amount,
+utr:utr,
+status:'Pending'
+});
+if(error) throw error;
+
+msg('walletStatus','Request submitted. Credit requires verified admin approval.');
+el('depositAmount').value='';
+el('depositUtr').value='';
+await loadDepositHistory();
+}catch(error){
+msg('walletStatus','Request error: '+friendlyError(error));
+}finally{
+btn.disabled=false;
+}
+}
+
+function addRow(container,title,detail,status){
+const row=document.createElement('div');
+row.className='rowitem';
+
+const left=document.createElement('div');
+const strong=document.createElement('strong');
+strong.textContent=title;
+const small=document.createElement('div');
+small.className='small';
+small.textContent=detail;
+left.append(strong,small);
+
+const badge=document.createElement('span');
+badge.className='status';
+badge.textContent=status||'Pending';
+row.append(left,badge);
+container.appendChild(row);
+}
+
 async function loadDepositHistory(){
- const box=document.getElementById('depositHistory'),user=await currentUser();
- if(!user){box.textContent='Login to view your requests.';return}
- box.textContent='Loading...';
- const {data,error}=await supabaseClient.from('payment_requests').select('id,amount,utr,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
- if(error){box.textContent='Could not load requests: '+error.message;return}
- if(!data||!data.length){box.textContent='No deposit requests yet.';return}
- box.innerHTML='';
- data.forEach(r=>{
-  const item=document.createElement('div');item.className='rowitem';
-  const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=money(r.amount);const detail=document.createElement('div');detail.className='small';detail.textContent='Request #'+r.id+' · UTR '+r.utr;
-  left.append(strong,detail);const badge=document.createElement('span');badge.className='status';badge.textContent=r.status||'Pending';item.append(left,badge);box.appendChild(item);
- });
+const box=el('depositHistory');
+
+if(!db||!activeUser){
+box.textContent='Login to view requests.';
+return;
 }
-function calc(){const q=Math.max(0,Number(document.getElementById('qty').value)||0);document.getElementById('price').textContent=money(q/1000*40)}
-async function checkSession(){
- const {data}=await supabaseClient.auth.getSession();
- if(data.session){updateAccountButton(data.session.user);loadWalletBalance()}
+
+box.textContent='Loading...';
+
+try{
+const {data,error}=await db.from('payment_requests')
+.select('id,amount,utr,status,created_at')
+.eq('user_id',activeUser.id)
+.order('created_at',{ascending:false})
+.limit(20);
+
+if(error) throw error;
+
+box.textContent='';
+if(!data.length){
+box.textContent='No deposit requests yet.';
+return;
 }
-supabaseClient.auth.onAuthStateChange((_event,session)=>{updateAccountButton(session?.user||null);if(session?.user){loadWalletBalance()}});
-checkSession();
+
+data.forEach(r=>{
+addRow(box,money(r.amount),'Request #'+r.id+' · UTR '+r.utr,r.status);
+});
+}catch(error){
+box.textContent='Error: '+friendlyError(error);
+}
+}
+
+async function loadOrders(){
+const box=el('orderHistory');
+
+if(!db||!activeUser){
+box.textContent='Login to view orders.';
+return;
+}
+
+box.textContent='Loading...';
+
+try{
+const {data,error}=await db.from('orders')
+.select('id,quantity,total_price,status,created_at')
+.eq('user_id',activeUser.id)
+.order('created_at',{ascending:false})
+.limit(20);
+
+if(error) throw error;
+
+box.textContent='';
+if(!data.length){
+box.textContent='No orders found.';
+return;
+}
+
+data.forEach(r=>{
+addRow(box,'Order #'+r.id,
+'Quantity: '+r.quantity+' · '+money(r.total_price??0),
+r.status);
+});
+}catch(error){
+box.textContent='Error: '+friendlyError(error);
+}
+}
+
+function calc(){
+const qty=Math.max(0,Number(el('qty').value)||0);
+msg('price',money(qty/1000*40));
+}
+
+async function init(){
+try{
+if(!window.supabase) throw new Error('Supabase library failed to load.');
+
+db=window.supabase.createClient(
+SUPABASE_URL,SUPABASE_KEY
+);
+
+db.auth.onAuthStateChange((event,session)=>{
+updateAccount(session?.user||null);
+if(event==='SIGNED_OUT') show('home');
+});
+
+const {data,error}=await db.auth.getSession();
+if(error) throw error;
+updateAccount(data.session?.user||null);
+
+}catch(error){
+msg('authStatus',friendlyError(error));
+}
+}
+
+init();
 </script>
-</body></html>
+</body>
+</html>
