@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HAMID SMM PANEL</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -10,229 +10,460 @@
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;background:#0a1220;color:#f5f7ff;
-font-family:Arial,sans-serif;padding-bottom:85px
+ margin:0;
+ background:#0d1724;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ padding-bottom:90px;
 }
 header{
-background:#10192b;padding:18px;
-display:flex;align-items:center;
-justify-content:space-between;border-bottom:1px solid #30405a
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ background:#141e2e;
+ padding:20px;
+ border-bottom:1px solid #344155;
 }
 .logo{font-size:23px;font-weight:bold}
-small,p{color:#b4bfd3}
+.sub{font-size:17px;color:#b9c7dc}
+button{
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(110deg,#0875ff,#00b9ff);
+ color:white;
+ padding:13px 20px;
+ font-size:16px;
+ cursor:pointer;
+}
 main{padding:18px}
 .card{
-background:linear-gradient(135deg,#1b2943,#142036);
-border:1px solid #30415d;border-radius:20px;
-padding:18px;margin:14px 0
+ background:#162337;
+ border:1px solid #29394f;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:16px;
 }
-.hero{
-background:linear-gradient(135deg,#29134e,#10366b);
-text-align:center;padding:30px 18px
-}
-h1{font-size:28px}
-h2{font-size:23px}
-button{
-border:0;border-radius:13px;padding:13px 18px;
-background:linear-gradient(100deg,#0875ff,#00aeff);
-color:white;font-size:16px;font-weight:bold;cursor:pointer
-}
-.purple{background:linear-gradient(100deg,#701aff,#475aff)}
+h1,h2,h3{margin-top:0}
+p{color:#c0cce0;line-height:1.5}
 input,select{
-width:100%;padding:14px;margin:8px 0 14px;
-border:1px solid #40516c;border-radius:12px;
-background:#101a2a;color:white;font-size:16px
+ width:100%;
+ background:#0d1724;
+ color:white;
+ padding:14px;
+ border:1px solid #40516b;
+ border-radius:10px;
+ margin:8px 0;
+ font-size:16px;
 }
 nav{
-position:fixed;bottom:0;left:0;right:0;
-background:#10192b;display:flex;
-justify-content:space-around;padding:10px 2px;
-border-top:1px solid #30415d
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:#141e2e;
+ display:flex;
+ justify-content:space-around;
+ border-top:1px solid #344155;
+ padding:10px 0;
 }
 nav button{
-background:none;font-size:12px;color:#c2cce0;
-padding:5px;display:flex;flex-direction:column;gap:5px
+ background:none;
+ padding:5px;
+ color:#c4d1e5;
+ font-size:12px;
 }
-nav b{font-size:22px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hidden{display:none!important}
-#msg{color:#ffd384;white-space:pre-wrap}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+nav .active{color:#39baff}
+.hide{display:none}
+.money{font-size:32px;color:#39baff;font-weight:bold}
+#msg{color:#ffce70;white-space:pre-wrap}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">👑 HAMID<br><small>SMM PANEL</small></div>
-<button onclick="account()">My Account</button>
+<div>
+<div class="logo">👑 HAMID</div>
+<div class="sub">SMM PANEL</div>
+</div>
+<button onclick="show('account')">My Account</button>
 </header>
 
-<main id="main"></main>
+<main>
+<div id="msg"></div>
+
+<section id="home">
+<div class="card">
+<h1>Welcome to HAMID SMM PANEL</h1>
+<p>Manage your services, wallet and orders.</p>
+<button onclick="show('services')">View Services</button>
+</div>
+
+<div class="card">
+<h3>Wallet Balance</h3>
+<div class="money" id="homeBalance">₹0.00</div>
+<button onclick="show('wallet')">Open Wallet</button>
+</div>
+</section>
+
+<section id="account" class="hide">
+<div class="card">
+<h2>My Account</h2>
+<div id="guest">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="signup()">Signup</button>
+</div>
+
+<div id="logged" class="hide">
+<p id="userEmail"></p>
+<button onclick="show('wallet')">My Wallet</button>
+<button id="adminBtn" class="hide"
+ onclick="show('admin')">Admin Dashboard</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+</section>
+
+<section id="services" class="hide">
+<div class="card">
+<h2>Services</h2>
+<div id="serviceList">Loading services...</div>
+</div>
+</section>
+
+<section id="order" class="hide">
+<div class="card">
+<h2>New Order</h2>
+<select id="serviceSelect"></select>
+<input id="target" placeholder="Target link">
+<input id="qty" type="number" min="1"
+ placeholder="Quantity">
+<button onclick="placeOrder()">Place Order</button>
+</div>
+</section>
+
+<section id="wallet" class="hide">
+<div class="card">
+<h2>My Wallet</h2>
+<div class="money" id="walletBalance">₹0.00</div>
+<button onclick="loadWallet()">Refresh Balance</button>
+</div>
+
+<div class="card">
+<h2>Add Funds Request</h2>
+<input id="amount" type="number"
+ min="1" placeholder="Amount in INR">
+<input id="utr" placeholder="Payment UTR">
+<button onclick="deposit()">Submit Request</button>
+</div>
+
+<div class="card">
+<h3>Deposit History</h3>
+<div id="depositHistory"></div>
+</div>
+</section>
+
+<section id="orders" class="hide">
+<div class="card">
+<h2>My Orders</h2>
+<div id="orderList"></div>
+</div>
+</section>
+
+<section id="admin" class="hide">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<button onclick="loadRequests()">Payment Requests</button>
+<div id="requestList"></div>
+</div>
+</section>
+
+</main>
+
 <nav>
-<button onclick="home()"><b>⌂</b>Home</button>
-<button onclick="services()"><b>▦</b>Services</button>
-<button onclick="newOrder()"><b>＋</b>Order</button>
-<button onclick="wallet()"><b>▣</b>Wallet</button>
-<button onclick="orders()"><b>☷</b>Orders</button>
+<button onclick="show('home')"><span>⌂</span>Home</button>
+<button onclick="show('services')"><span>▦</span>Services</button>
+<button onclick="show('order')"><span>＋</span>Order</button>
+<button onclick="show('wallet')"><span>▣</span>Wallet</button>
+<button onclick="show('orders')"><span>☷</span>Orders</button>
 </nav>
 
 <script>
-const URL="https://matxhmjpncwwcpzmcjgr.supabase.co";
-const KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
-const db=supabase.createClient(URL,KEY);
-const main=document.getElementById("main");
-let user=null;
+const SUPABASE_URL =
+"https://matxhmjpncwwcpzmcjgr.supabase.co";
 
-function show(html){
-main.innerHTML=html+'<p id="msg"></p>';
-window.scrollTo(0,0);
+const SUPABASE_KEY =
+"PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+let db=null;
+let user=null;
+let admin=false;
+
+const el=id=>document.getElementById(id);
+
+function message(t){
+ el("msg").textContent=t;
 }
-function msg(t){document.getElementById("msg").textContent=t}
-function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-}[c]));
+
+function show(page){
+ if(page==="admin"&&!admin){
+  message("Admin access required");
+  return;
+ }
+
+ document.querySelectorAll("main section")
+ .forEach(s=>s.classList.add("hide"));
+
+ el(page).classList.remove("hide");
+ message("");
+
+ if(page==="wallet")loadWallet();
+ if(page==="services"||page==="order")loadServices();
+ if(page==="orders")loadOrders();
+ if(page==="admin")loadRequests();
 }
-async function init(){
-const {data}=await db.auth.getUser();
-user=data.user;home();
+
+function ready(){
+ if(!db){
+  message("Supabase public key configure karo.");
+  return false;
+ }
+ return true;
 }
-function home(){
-show(`<div class="card hero">
-<small>WELCOME TO HAMID SMM PANEL</small>
-<h1>Boost Your Social Media Growth 🚀</h1>
-<p>Explore services and manage your account.</p>
-<button class="purple" onclick="services()">Explore Services →</button>
-</div>
-<div class="card row"><h3>🛒 New Order</h3>
-<button onclick="newOrder()">Open</button></div>
-<div class="card row"><h3>💳 Wallet</h3>
-<button class="purple" onclick="wallet()">View Wallet</button></div>
-<div class="card row"><h3>📦 My Orders</h3>
-<button onclick="orders()">View</button></div>`);
+
+async function syncAccount(){
+ if(!db)return;
+
+ const {data,error}=await db.auth.getUser();
+ user=error?null:data.user;
+ admin=false;
+
+ el("guest").classList.toggle("hide",!!user);
+ el("logged").classList.toggle("hide",!user);
+
+ if(user){
+  el("userEmail").textContent=user.email;
+
+  const r=await db.rpc("is_panel_admin");
+  admin=!r.error&&r.data===true;
+ }
+
+ el("adminBtn").classList.toggle("hide",!admin);
+ await loadWallet();
 }
-async function account(){
-if(!user){
-show(`<div class="card"><h2>Login / Signup</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login(false)">Login</button>
-<button class="purple" onclick="login(true)">Signup</button>
-</div>`);return;
+
+async function login(){
+ if(!ready())return;
+ const {error}=await db.auth.signInWithPassword({
+  email:el("email").value.trim(),
+  password:el("password").value
+ });
+ if(error){message(error.message);return}
+ await syncAccount();
+ show("home");
 }
-const {data,error}=await db.rpc("panel_admin_check");
-show(`<div class="card"><h2>My Account</h2>
-<p>${esc(user.email)}</p>
-${data===true?'<button onclick="admin()">Admin Dashboard</button>':""}
-<p><button onclick="logout()">Logout</button></p></div>`);
-if(error)msg(error.message);
+
+async function signup(){
+ if(!ready())return;
+ const {error}=await db.auth.signUp({
+  email:el("email").value.trim(),
+  password:el("password").value
+ });
+ if(error){message(error.message);return}
+ await syncAccount();
+ message("Signup successful. Email verification check karo.");
 }
-async function login(signup){
-const email=document.getElementById("email").value;
-const password=document.getElementById("password").value;
-const r=signup?
-await db.auth.signUp({email,password}):
-await db.auth.signInWithPassword({email,password});
-if(r.error)return msg(r.error.message);
-user=r.data.user;
-if(!r.data.session)return msg("Email verification check karo.");
-account();
-}
+
 async function logout(){
-await db.auth.signOut();user=null;home();
+ if(!ready())return;
+ await db.auth.signOut();
+ await syncAccount();
+ show("home");
 }
-function needLogin(){
-if(user)return true;
-account();return false;
+
+async function loadWallet(){
+ if(!db||!user){
+  el("homeBalance").textContent="₹0.00";
+  el("walletBalance").textContent="₹0.00";
+  return;
+ }
+
+ const {data,error}=await db.rpc("get_my_wallet_balance");
+
+ if(error){
+  el("walletBalance").textContent="Unavailable";
+  el("homeBalance").textContent="Unavailable";
+  return;
+ }
+
+ const balance="₹"+Number(data||0).toFixed(2);
+ el("walletBalance").textContent=balance;
+ el("homeBalance").textContent=balance;
+
+ const r=await db.from("payment_requests")
+ .select("*").eq("user_id",user.id)
+ .order("created_at",{ascending:false});
+
+ el("depositHistory").replaceChildren();
+
+ if(r.error){
+  el("depositHistory").textContent=r.error.message;
+  return;
+ }
+
+ for(const item of r.data||[]){
+  const p=document.createElement("p");
+  p.textContent="₹"+item.amount+" — "+item.status;
+  el("depositHistory").appendChild(p);
+ }
 }
-function services(){
-show(`<h2>Our Services</h2>
-${["YouTube","Instagram","TikTok","Facebook","Telegram"].map(
-n=>`<div class="card row"><h3>${n} Services</h3>
-<button onclick="newOrder()">Select</button></div>`
-).join("")}`);
-}
-function newOrder(){
-show(`<h2>🛒 New Order</h2>
-<div class="card">
-<p>Live order processing is not connected.</p>
-<label>Select Service</label>
-<select id="svc"><option>YouTube Views</option></select>
-<input placeholder="Public content URL">
-<input type="number" value="1000" min="1">
-<p>Estimated price: ₹40 per 1000</p>
-</div>`);
-}
-async function wallet(){
-if(!needLogin())return;
-show(`<h2>💳 Wallet</h2>
-<div class="card hero"><small>AVAILABLE BALANCE</small>
-<h1 id="balance">Loading...</h1>
-<button onclick="wallet()">Refresh Balance</button></div>
-<div class="card"><h2>Add Funds Request</h2>
-<p>Payment reference will be reviewed by admin.</p>
-<input id="amount" type="number" min="1" placeholder="Amount ₹">
-<input id="utr" placeholder="UPI UTR / Reference">
-<button onclick="deposit()">Submit Request</button></div>`);
-const {data,error}=await db.rpc("get_my_wallet_balance");
-document.getElementById("balance").textContent=
-error?"Unavailable":"₹"+Number(data??0).toFixed(2);
-if(error)msg(error.message);
-}
+
 async function deposit(){
-const amount=Number(document.getElementById("amount").value);
-const utr=document.getElementById("utr").value.trim();
-if(!Number.isFinite(amount)||amount<=0||!utr)
-return msg("Amount aur UTR enter karo.");
-const {error}=await db.from("payment_requests").insert({
-user_id:user.id,amount,utr,status:"pending"
-});
-if(error)return msg(error.message);
-msg("Request submitted for admin review.");
+ if(!ready())return;
+ if(!user){show("account");return}
+
+ const amount=Number(el("amount").value);
+ const utr=el("utr").value.trim();
+
+ if(!Number.isFinite(amount)||amount<=0||!utr){
+  message("Amount aur UTR enter karo.");
+  return;
+ }
+
+ const {error}=await db.from("payment_requests")
+ .insert({
+  user_id:user.id,
+  amount:amount,
+  utr:utr,
+  status:"Pending"
+ });
+
+ if(error){message(error.message);return}
+ message("Deposit request submitted.");
+ el("amount").value="";
+ el("utr").value="";
+ await loadWallet();
 }
-async function orders(){
-if(!needLogin())return;
-const {data,error}=await db.from("orders")
-.select("*").eq("user_id",user.id)
-.order("created_at",{ascending:false});
-show(`<h2>📦 My Orders</h2>`);
-if(error)return msg(error.message);
-main.insertAdjacentHTML("beforeend",
-(data||[]).map(o=>`<div class="card">
-Order #${esc(o.id)}<p>Quantity: ${esc(o.quantity)}
- · ₹${esc(o.total_price)}</p>
-${esc(o.status)}</div>`).join("")||"<p>No orders found.</p>");
+
+async function loadServices(){
+ if(!db)return;
+
+ const {data,error}=await db.from("services")
+ .select("*");
+
+ el("serviceList").replaceChildren();
+ el("serviceSelect").replaceChildren();
+
+ if(error){
+  el("serviceList").textContent=error.message;
+  return;
+ }
+
+ for(const s of data||[]){
+  const p=document.createElement("p");
+  p.textContent=s.name;
+  el("serviceList").appendChild(p);
+
+  const o=document.createElement("option");
+  o.value=s.id;
+  o.textContent=s.name;
+  el("serviceSelect").appendChild(o);
+ }
+
+ if(!data?.length)
+  el("serviceList").textContent="No services available.";
 }
-async function admin(){
-if(!needLogin())return;
-show(`<h2>Admin Dashboard</h2><p>Loading requests...</p>`);
-const {data,error}=await db.rpc("panel_pending_payments");
-show(`<h2>Admin Dashboard</h2><h3>Pending Payments</h3>`);
-if(error)return msg(error.message);
-main.insertAdjacentHTML("beforeend",
-(data||[]).map(p=>`<div class="card">
-<h3>Request #${esc(p.id)}</h3>
-<p>Amount: ₹${esc(p.amount)}</p>
-<p>UTR: ${esc(p.utr)}</p>
-<button onclick="approve(${Number(p.id)})">Approve</button>
-<button class="purple" onclick="rejectPay(${Number(p.id)})">Reject</button>
-</div>`).join("")||"<p>No pending requests.</p>");
+
+function placeOrder(){
+ message("Order placement ke liye secure backend connection required hai.");
 }
-async function approve(id){
-if(!confirm("Payment verify kar liya? Approve karein?"))return;
-const {error}=await db.rpc("approve_payment_request",{
-p_request_id:id
-});
-if(error)return msg(error.message);
-await admin();msg("Payment approved.");
+
+async function loadOrders(){
+ if(!db||!user){
+  el("orderList").textContent="Please login first.";
+  return;
+ }
+
+ const {data,error}=await db.from("orders")
+ .select("*").eq("user_id",user.id);
+
+ el("orderList").replaceChildren();
+
+ if(error){
+  el("orderList").textContent=error.message;
+  return;
+ }
+
+ for(const o of data||[]){
+  const p=document.createElement("p");
+  p.textContent="Order #"+o.id+" — "+o.status;
+  el("orderList").appendChild(p);
+ }
 }
-async function rejectPay(id){
-if(!confirm("Reject this request?"))return;
-const {error}=await db.rpc("panel_reject_payment",{p_id:id});
-if(error)return msg(error.message);
-await admin();msg("Request rejected.");
+
+async function loadRequests(){
+ if(!db||!admin)return;
+
+ const {data,error}=await db.from("payment_requests")
+ .select("*").eq("status","Pending");
+
+ el("requestList").replaceChildren();
+
+ if(error){
+  el("requestList").textContent=error.message;
+  return;
+ }
+
+ for(const r of data||[]){
+  const p=document.createElement("p");
+  p.textContent="₹"+r.amount+" | UTR: "+r.utr;
+
+  const b=document.createElement("button");
+  b.textContent="Approve";
+  b.onclick=async()=>{
+   const result=await db.rpc(
+    "approve_payment_request",
+    {p_request_id:r.id}
+   );
+
+   if(result.error){
+    message(result.error.message);
+    return;
+   }
+
+   message("Payment approved.");
+   await loadRequests();
+  };
+
+  el("requestList").append(p,b);
+ }
 }
+
+async function init(){
+ show("home");
+
+ if(SUPABASE_KEY.startsWith("PASTE_")){
+  message("Setup pending: Supabase public key add karo.");
+  return;
+ }
+
+ try{
+  db=window.supabase.createClient(
+   SUPABASE_URL,SUPABASE_KEY
+  );
+
+  await syncAccount();
+  await loadServices();
+ }catch(e){
+  message("Connection error: "+e.message);
+ }
+}
+
 init();
 </script>
+
 </body>
 </html>
