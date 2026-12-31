@@ -8,37 +8,32 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f9eee9;color:#242424;font-family:Arial,sans-serif}
-.ticker{background:#111;color:white;padding:7px;text-align:center}
-header{background:white;padding:20px;display:flex;align-items:center;justify-content:space-between}
-.logo{color:#13a4ca;font-size:23px;font-weight:bold}
-button{cursor:pointer;border:0;border-radius:10px;padding:13px;background:#f4510b;color:white;font-weight:bold}
-.menu{font-size:23px}
-main{max-width:900px;margin:auto;padding:16px}
-.card{background:white;border-radius:17px;padding:20px;margin:14px 0;box-shadow:0 5px 15px #0000000b}
+header{background:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#13a4ca;font-size:22px;font-weight:bold}
+.ticker{background:#111;color:white;text-align:center;padding:9px}
+main{max-width:900px;margin:auto;padding:15px}
+.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 12px #0000000d}
 .orange{background:#ef4d0b;color:white}
-h2,h3{margin:8px 0}
-p{line-height:1.5}
-.stat{font-size:25px;margin:12px 0}
-.value{text-align:right;font-size:29px}
-nav{background:white;padding:12px}
-nav button{display:block;width:100%;text-align:left;background:white;color:#d76b48;font-size:17px}
-input,select,textarea{width:100%;padding:15px;border:1px solid #ddd;border-radius:9px;background:white;color:#222;font-size:16px;margin:8px 0 14px}
-select{border-bottom:3px solid #17acd0}
+button{background:#f4510b;color:white;border:0;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:8px 0 14px;background:white;color:#222}
 label{font-weight:bold}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cat{background:#f1f2f3;color:#333;padding:12px 3px;font-size:12px}
-.cat span{display:block;font-size:24px;margin-bottom:6px}
+nav{background:white;padding:10px}
+nav button{display:block;width:100%;text-align:left;background:white;color:#d76b48}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat{background:#f1f2f3;color:#333;font-size:12px;padding:12px 3px}
+.cat span{display:block;font-size:24px;margin-bottom:5px}
 .selected{outline:2px solid #f4510b}
-.desc{white-space:pre-wrap;border:1px solid #ddd;border-radius:8px;padding:15px;line-height:1.5}
+.desc{border:1px solid #ddd;padding:14px;border-radius:9px;white-space:pre-wrap}
 [hidden]{display:none!important}
-#message{color:#b43b00;white-space:pre-wrap}
+#message{color:#a33200;white-space:pre-wrap}
+.value{font-size:28px;text-align:right}
 </style>
 </head>
 <body>
 <div class="ticker">Welcome to HAMID SMM PANEL</div>
 <header>
 <div class="logo">HAMID SMM PANEL</div>
-<button class="menu" onclick="toggleMenu()">☰</button>
+<button onclick="toggleMenu()">☰</button>
 </header>
 
 <nav id="menu" hidden>
@@ -47,6 +42,7 @@ label{font-weight:bold}
 <button onclick="page('wallet')">💳 Wallet</button>
 <button onclick="page('services')">⚙️ Services</button>
 <button onclick="page('login')">🔐 Account</button>
+<button id="adminBtn" hidden onclick="page('admin')">Admin</button>
 </nav>
 
 <main>
@@ -57,54 +53,39 @@ label{font-weight:bold}
 <h2>👋 Welcome to HAMID SMM PANEL</h2>
 <p>Manage your services, orders and wallet.</p>
 </div>
-
 <div class="card">
 <h3>📢 Important Notice</h3>
-<p>⚠️ Read the service description before placing an order.</p>
+<p>Read the service description before placing an order.</p>
 </div>
-
-<div class="card orange stat">
+<div class="card orange">
 Total Orders
 <div class="value" id="totalOrders">—</div>
 </div>
-
-<div class="card orange stat">
+<div class="card orange">
 Total Balance
 <div class="value" id="balance">₹0.00</div>
 </div>
-
 <div class="card">
 <h3>Choose a Category</h3>
 <div class="categories" id="categories"></div>
 </div>
-
 <div class="card">
 <input id="search" placeholder="Search for a service..." oninput="filterServices()">
-
-<label>📚 Category</label>
-<select id="category" onchange="filterServices()"></select>
-
-<label>⚙️ Service</label>
+<label>Category</label>
+<select id="category" onchange="changeCategory(this.value)"></select>
+<label>Service</label>
 <select id="service" onchange="selectService()"></select>
-
-<label>📄 Description</label>
+<label>Description</label>
 <div class="desc" id="description">Select a service.</div>
-
-<p></p>
-<label>🔗 Link</label>
+<p><label>Link</label></p>
 <input id="target" type="url" placeholder="https://">
-
-<label>⏱ Average Time</label>
+<label>Average Time</label>
 <input id="avg" readonly value="Not specified">
-
-<label>⚖️ Quantity</label>
-<input id="qty" type="number" oninput="calculate()">
+<label>Quantity</label>
+<input id="qty" type="number" min="1" oninput="calculate()">
 <small id="limits"></small>
-
-<p></p>
-<label>💸 Charge</label>
+<p><label>Charge</label></p>
 <input id="charge" readonly value="₹0.00">
-
 <button onclick="submitOrder()">Submit</button>
 </div>
 </section>
@@ -141,21 +122,23 @@ Total Balance
 <div id="serviceList"></div>
 </div>
 </section>
+
+<section id="admin" hidden>
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Admin access verified.</p>
+</div>
+</section>
 </main>
 
 <script>
 const URL_DB="https://matxhmjpncwwcpzmcjgr.supabase.co";
-const KEY="PASTE_YOUR_PUBLISHABLE_KEY";
-let db=null,user=null,services=[],selected=null,platform="Everything";
+const KEY="sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
+const db=supabase.createClient(URL_DB,KEY);
+
 const $=id=>document.getElementById(id);
-const money=n=>"₹"+Number(n||0).toFixed(2);
-function msg(t){$("message").textContent=t}
-function toggleMenu(){$("menu").hidden=!$("menu").hidden}
-function page(id){
-document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==id);
-$("menu").hidden=true;msg("");
-if(id==="orders")loadOrders();
-}
+let user=null,services=[],selected=null,platform="Everything";
+
 const cats=[
 ["☰","Everything"],["📸","Instagram"],
 ["🔵","Facebook"],["▶️","YouTube"],
@@ -163,27 +146,61 @@ const cats=[
 ["🐦","Twitter"],["🎧","Spotify"],
 ["🟠","Reddit"],["☁️","SoundCloud"]
 ];
+
+function money(n){
+return "₹"+Number(n||0).toFixed(2);
+}
+
+function msg(t){$("message").textContent=t}
+
+function toggleMenu(){
+$("menu").hidden=!$("menu").hidden;
+}
+
+function page(id){
+document.querySelectorAll("main section").forEach(s=>{
+s.hidden=s.id!==id;
+});
+$("menu").hidden=true;
+msg("");
+if(id==="orders")loadOrders();
+window.scrollTo(0,0);
+}
+
 function drawCats(){
 $("categories").replaceChildren();
+$("category").replaceChildren();
 cats.forEach(([icon,name])=>{
+$("category").add(new Option(name,name));
 let b=document.createElement("button");
 b.className="cat"+(platform===name?" selected":"");
-let s=document.createElement("span");s.textContent=icon;
+let s=document.createElement("span");
+s.textContent=icon;
 b.append(s,document.createTextNode(name));
-b.onclick=()=>{platform=name;drawCats();filterServices()};
+b.onclick=()=>changeCategory(name);
 $("categories").append(b);
 });
+$("category").value=platform;
 }
+
+function changeCategory(name){
+platform=name;
+drawCats();
+filterServices();
+}
+
 function filterServices(){
 let q=$("search").value.toLowerCase();
 let list=services.filter(s=>
-(platform==="Everything"||JSON.stringify(s).toLowerCase().includes(platform.toLowerCase()))
+(platform==="Everything"||
+JSON.stringify(s).toLowerCase().includes(platform.toLowerCase()))
 &&String(s.name||"").toLowerCase().includes(q));
-$("category").replaceChildren(new Option(platform,platform));
 $("service").replaceChildren();
-list.forEach(s=>$("service").add(new Option("ID "+s.id+" - "+s.name,s.id)));
+list.forEach(s=>$("service").add(
+new Option("ID "+s.id+" - "+s.name,s.id)));
 selectService();
 }
+
 function selectService(){
 selected=services.find(s=>String(s.id)===$("service").value)||null;
 $("description").textContent=selected?.description||"No service selected.";
@@ -193,54 +210,80 @@ $("limits").textContent=selected?
 $("qty").value="";
 calculate();
 }
+
 function calculate(){
 let rate=Number(selected?.rate||0);
 $("charge").value=money(Number($("qty").value)*rate/1000);
 }
+
 async function refresh(){
-if(!db)return msg("Supabase key set karein.");
-let r=await db.auth.getUser();
-user=r.data?.user||null;
-if(!user)return;
+let r=await db.auth.getSession();
+user=r.data.session?.user||null;
+$("adminBtn").hidden=true;
+if(!user){
+$("balance").textContent=money(0);
+$("walletBalance").textContent=money(0);
+$("totalOrders").textContent="—";
+return;
+}
 let w=await db.rpc("get_my_wallet_balance");
-if(!w.error){
+if(w.error){
+$("balance").textContent="Unavailable";
+$("walletBalance").textContent="Unavailable";
+msg(w.error.message);
+}else{
 $("balance").textContent=money(w.data);
 $("walletBalance").textContent=money(w.data);
 }
-let o=await db.from("orders").select("id",{count:"exact",head:true}).eq("user_id",user.id);
+let o=await db.from("orders")
+.select("id",{count:"exact",head:true}).eq("user_id",user.id);
 if(!o.error)$("totalOrders").textContent=o.count;
+let a=await db.rpc("is_panel_admin");
+$("adminBtn").hidden=a.data!==true;
 }
+
 async function auth(signup){
-if(!db)return msg("Supabase key missing.");
-let credentials={email:$("email").value.trim(),password:$("password").value};
-let r=signup?await db.auth.signUp(credentials):await db.auth.signInWithPassword(credentials);
+let credentials={
+email:$("email").value.trim(),
+password:$("password").value
+};
+if(!credentials.email||!credentials.password)
+return msg("Email aur password daalein.");
+let r=signup?
+await db.auth.signUp(credentials):
+await db.auth.signInWithPassword(credentials);
 if(r.error)return msg(r.error.message);
-if(!r.data.session)return msg("Email verify karein.");
-await refresh();page("new");msg("Login successful.");
+if(!r.data.session)return msg("Email verify karke login karein.");
+await refresh();
+page("new");
+msg("Login successful.");
 }
+
 async function logout(){
-if(!db)return;
-await db.auth.signOut();user=null;
-$("balance").textContent="₹0.00";
-$("walletBalance").textContent="₹0.00";
-$("totalOrders").textContent="—";page("new");
+let r=await db.auth.signOut();
+if(r.error)return msg(r.error.message);
+await refresh();
+page("new");
 }
+
 async function loadOrders(){
 if(!user)return msg("Pehle login karein.");
 let r=await db.from("orders").select("*").eq("user_id",user.id);
 if(r.error)return msg(r.error.message);
-$("orderList").textContent=(r.data||[]).map(x=>"#"+x.id+" — "+x.status).join("\n")||"No orders";
+$("orderList").textContent=(r.data||[])
+.map(x=>"#"+x.id+" — "+x.status).join("\n")||"No orders";
 }
+
 async function submitOrder(){
-if(!user){page("login");return msg("Pehle login karein.");}
-msg("Order submission backend abhi connected nahi hai. Koi balance deduct nahi hua.");
+if(!user){
+page("login");
+return msg("Pehle login karein.");
 }
+msg("Order backend abhi connected nahi hai. Balance deduct nahi hua.");
+}
+
 async function init(){
 drawCats();
-if(KEY==="PASTE_YOUR_PUBLISHABLE_KEY"){
-filterServices();return msg("Supabase Publishable key add karein.");
-}
-db=supabase.createClient(URL_DB,KEY);
 let r=await db.from("services").select("*");
 if(r.error)msg(r.error.message);
 else services=r.data||[];
