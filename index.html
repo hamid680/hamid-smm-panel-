@@ -1,26 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAMID SMM PANEL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  background: #f5eae6 !important;
-  color: #222222 !important;
-}
-header, nav {
-  background: #ffffff !important;
-}
-.card, .panel, .box {
-  background: #ffffff !important;
-  color: #222222 !important;
-}
-button, .btn {
-  background: #f45100 !important;
-  color: #ffffff !important;
-  border-radius: 12px !important;
-}
-h1, h2, h3, p, label {
-  color: #222222 !important;
-}
-input, select, textarea {
-  background: #ffffff !important;
-  color: #222222 !important;
-  border: 1px solid #dddddd !important;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f9eee9;color:#242424;font-family:Arial,sans-serif}
+header{background:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#13a4ca;font-size:22px;font-weight:bold}
+.ticker{background:#111;color:white;text-align:center;padding:9px}
+main{max-width:900px;margin:auto;padding:15px}
+.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 12px #0000000d}
+.orange{background:#ef4d0b;color:white}
+button{background:#f4510b;color:white;border:0;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:8px 0 14px;background:white;color:#222}
+label{font-weight:bold}
+nav{background:white;padding:10px}
+nav button{display:block;width:100%;text-align:left;background:white;color:#d76b48}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat{background:#f1f2f3;color:#333;font-size:12px;padding:12px 3px}
+.cat span{display:block;font-size:24px;margin-bottom:5px}
+.selected{outline:2px solid #f4510b}
+.desc{border:1px solid #ddd;padding:14px;border-radius:9px;white-space:pre-wrap}
+[hidden]{display:none!important}
+#message{color:#a33200;white-space:pre-wrap}
+.value{font-size:28px;text-align:right}
 </style>
+</head>
+<body>
+<div class="ticker">Welcome to HAMID SMM PANEL</div>
+<header>
+<div class="logo">HAMID SMM PANEL</div>
+<button onclick="toggleMenu()">☰</button>
+</header>
+
+<nav id="menu" hidden>
+<button onclick="page('new')">🛒 New Order</button>
+<button onclick="page('orders')">📄 Orders</button>
+<button onclick="page('wallet')">💳 Wallet</button>
+<button onclick="page('services')">⚙️ Services</button>
+<button onclick="page('login')">🔐 Account</button>
+<button id="adminBtn" hidden onclick="page('admin')">Admin</button>
+</nav>
+
+<main>
+<p id="message"></p>
+
+<section id="new">
+<div class="card orange">
+<h2>👋 Welcome to HAMID SMM PANEL</h2>
+<p>Manage your services, orders and wallet.</p>
+</div>
+<div class="card">
+<h3>📢 Important Notice</h3>
+<p>Read the service description before placing an order.</p>
+</div>
+<div class="card orange">
+Total Orders
+<div class="value" id="totalOrders">—</div>
+</div>
+<div class="card orange">
+Total Balance
+<div class="value" id="balance">₹0.00</div>
+</div>
+<div class="card">
+<h3>Choose a Category</h3>
+<div class="categories" id="categories"></div>
+</div>
+<div class="card">
+<input id="search" placeholder="Search for a service..." oninput="filterServices()">
+<label>Category</label>
+<select id="category" onchange="changeCategory(this.value)"></select>
+<label>Service</label>
+<select id="service" onchange="selectService()"></select>
+<label>Description</label>
+<div class="desc" id="description">Select a service.</div>
+<p><label>Link</label></p>
+<input id="target" type="url" placeholder="https://">
+<label>Average Time</label>
+<input id="avg" readonly value="Not specified">
+<label>Quantity</label>
+<input id="qty" type="number" min="1" oninput="calculate()">
+<small id="limits"></small>
+<p><label>Charge</label></p>
+<input id="charge" readonly value="₹0.00">
+<button onclick="submitOrder()">Submit</button>
+</div>
+</section>
+
+<section id="login" hidden>
+<div class="card">
+<h2>Login / Signup</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="auth(false)">Login</button>
+<button onclick="auth(true)">Signup</button>
+<button onclick="logout()">Logout</button>
+</div>
+</section>
+
+<section id="wallet" hidden>
+<div class="card">
+<h2>My Wallet</h2>
+<h2 id="walletBalance">₹0.00</h2>
+<button onclick="refresh()">Refresh Balance</button>
+</div>
+</section>
+
+<section id="orders" hidden>
+<div class="card">
+<h2>Order History</h2>
+<div id="orderList"></div>
+</div>
+</section>
+
+<section id="services" hidden>
+<div class="card">
+<h2>Services</h2>
+<div id="serviceList"></div>
+</div>
+</section>
+
+<section id="admin" hidden>
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Admin access verified.</p>
+</div>
+</section>
+</main>
+
+<script>
+const URL_DB="https://matxhmjpncwwcpzmcjgr.supabase.co";
+const KEY="sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
+const db=supabase.createClient(URL_DB,KEY);
+
+const $=id=>document.getElementById(id);
+let user=null,services=[],selected=null,platform="Everything";
+
+const cats=[
+["☰","Everything"],["📸","Instagram"],
+["🔵","Facebook"],["▶️","YouTube"],
+["🎵","TikTok"],["✈️","Telegram"],
+["🐦","Twitter"],["🎧","Spotify"],
+["🟠","Reddit"],["☁️","SoundCloud"]
+];
+
+function money(n){
+return "₹"+Number(n||0).toFixed(2);
+}
+
+function msg(t){$("message").textContent=t}
+
+function toggleMenu(){
+$("menu").hidden=!$("menu").hidden;
+}
+
+function page(id){
+document.querySelectorAll("main section").forEach(s=>{
+s.hidden=s.id!==id;
+});
+$("menu").hidden=true;
+msg("");
+if(id==="orders")loadOrders();
+window.scrollTo(0,0);
+}
+
+function drawCats(){
+$("categories").replaceChildren();
+$("category").replaceChildren();
+cats.forEach(([icon,name])=>{
+$("category").add(new Option(name,name));
+let b=document.createElement("button");
+b.className="cat"+(platform===name?" selected":"");
+let s=document.createElement("span");
+s.textContent=icon;
+b.append(s,document.createTextNode(name));
+b.onclick=()=>changeCategory(name);
+$("categories").append(b);
+});
+$("category").value=platform;
+}
+
+function changeCategory(name){
+platform=name;
+drawCats();
+filterServices();
+}
+
+function filterServices(){
+let q=$("search").value.toLowerCase();
+let list=services.filter(s=>
+(platform==="Everything"||
+JSON.stringify(s).toLowerCase().includes(platform.toLowerCase()))
+&&String(s.name||"").toLowerCase().includes(q));
+$("service").replaceChildren();
+list.forEach(s=>$("service").add(
+new Option("ID "+s.id+" - "+s.name,s.id)));
+selectService();
+}
+
+function selectService(){
+selected=services.find(s=>String(s.id)===$("service").value)||null;
+$("description").textContent=selected?.description||"No service selected.";
+$("avg").value=selected?.average_time||"Not specified";
+$("limits").textContent=selected?
+"Min: "+(selected.min??"—")+" - Max: "+(selected.max??"—"):"";
+$("qty").value="";
+calculate();
+}
+
+function calculate(){
+let rate=Number(selected?.rate||0);
+$("charge").value=money(Number($("qty").value)*rate/1000);
+}
+
+async function refresh(){
+let r=await db.auth.getSession();
+user=r.data.session?.user||null;
+$("adminBtn").hidden=true;
+if(!user){
+$("balance").textContent=money(0);
+$("walletBalance").textContent=money(0);
+$("totalOrders").textContent="—";
+return;
+}
+let w=await db.rpc("get_my_wallet_balance");
+if(w.error){
+$("balance").textContent="Unavailable";
+$("walletBalance").textContent="Unavailable";
+msg(w.error.message);
+}else{
+$("balance").textContent=money(w.data);
+$("walletBalance").textContent=money(w.data);
+}
+let o=await db.from("orders")
+.select("id",{count:"exact",head:true}).eq("user_id",user.id);
+if(!o.error)$("totalOrders").textContent=o.count;
+let a=await db.rpc("is_panel_admin");
+$("adminBtn").hidden=a.data!==true;
+}
+
+async function auth(signup){
+let credentials={
+email:$("email").value.trim(),
+password:$("password").value
+};
+if(!credentials.email||!credentials.password)
+return msg("Email aur password daalein.");
+let r=signup?
+await db.auth.signUp(credentials):
+await db.auth.signInWithPassword(credentials);
+if(r.error)return msg(r.error.message);
+if(!r.data.session)return msg("Email verify karke login karein.");
+await refresh();
+page("new");
+msg("Login successful.");
+}
+
+async function logout(){
+let r=await db.auth.signOut();
+if(r.error)return msg(r.error.message);
+await refresh();
+page("new");
+}
+
+async function loadOrders(){
+if(!user)return msg("Pehle login karein.");
+let r=await db.from("orders").select("*").eq("user_id",user.id);
+if(r.error)return msg(r.error.message);
+$("orderList").textContent=(r.data||[])
+.map(x=>"#"+x.id+" — "+x.status).join("\n")||"No orders";
+}
+
+async function submitOrder(){
+if(!user){
+page("login");
+return msg("Pehle login karein.");
+}
+msg("Order backend abhi connected nahi hai. Balance deduct nahi hua.");
+}
+
+async function init(){
+drawCats();
+let r=await db.from("services").select("*");
+if(r.error)msg(r.error.message);
+else services=r.data||[];
+$("serviceList").textContent=services.map(s=>s.name).join(" • ");
+filterServices();
+await refresh();
+}
+init().catch(e=>msg(e.message));
+</script>
+</body>
+</html>
