@@ -1,34 +1,26 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAMID SMM PANEL</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080d1d;color:#fff;font:16px system-ui}header,main,nav{padding:16px}header{background:#111b31;display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:19px;color:#36c5ff}h2{font-size:22px}button{background:linear-gradient(120deg,#741cff,#0875ff);color:white;border:0;border-radius:10px;padding:12px;cursor:pointer;font-weight:600}input,select{display:block;width:100%;padding:12px;margin:10px 0;background:#080d1d;color:white;border:1px solid #40506a;border-radius:8px}.card{background:#111b31;border:1px solid #273756;border-radius:15px;padding:16px;margin:12px 0}.muted{color:#aab9d3;font-size:14px}nav{display:flex;gap:7px;flex-wrap:wrap;background:#111b31}nav button{font-size:13px}section[hidden],button[hidden]{display:none!important}#msg{white-space:pre-wrap;color:#8fd9ff} .amount{font-size:32px;color:#36c5ff}main{max-width:760px;margin:auto}
-</style></head><body>
-<header><h1>HAMID SMM PANEL</h1><button id="account" onclick="show('login')">Login / Signup</button></header>
-<nav><button onclick="show('home')">Home</button><button onclick="show('services')">Services</button><button onclick="show('wallet')">Wallet</button><button onclick="show('orders')">Orders</button><button id="adminBtn" hidden onclick="show('admin')">Admin</button></nav>
-<main><p id="msg" role="status"></p>
-<section id="home"><div class="card"><h2>Welcome to HAMID SMM PANEL</h2><p class="muted">Manage your account, wallet and orders.</p><button onclick="show('services')">View services</button></div></section>
-<section id="login" hidden><div class="card"><h2>Login</h2><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password"><button onclick="auth(false)">Login</button> <button onclick="auth(true)">Signup</button></div></section>
-<section id="dashboard" hidden><div class="card"><h2>My account</h2><p id="userEmail"></p><button onclick="show('wallet')">Wallet</button> <button onclick="logout()">Logout</button></div></section>
-<section id="services" hidden><h2>Services</h2><div id="serviceList"></div></section>
-<section id="wallet" hidden><div class="card"><h2>Wallet balance</h2><div class="amount" id="balance">—</div><button onclick="wallet()">Refresh</button></div><div class="card"><h2>Add Funds Request</h2><input id="amount" type="number" min="1" placeholder="Amount in INR"><input id="utr" placeholder="Payment UTR"><button onclick="deposit()">Submit request</button></div><div class="card"><h2>Deposit history</h2><div id="history"></div></div></section>
-<section id="orders" hidden><h2>My orders</h2><div id="orderList"></div></section>
-<section id="admin" hidden><h2>Admin dashboard</h2><div id="requests"></div></section>
-</main>
-<script>
-const sb=window.supabase.createClient('https://matxhmjpncwwcpzmcjgr.supabase.co','sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg');
-const $=id=>document.getElementById(id);let user=null,admin=false;
-function msg(t){$('msg').textContent=t||''}
-function err(e){msg(e?.message||String(e))}
-async function session(){const {data,error}=await sb.auth.getUser();user=error?null:data.user;admin=false;if(user){const r=await sb.rpc('is_panel_admin');admin=!r.error&&r.data===true} $('account').textContent=user?'My account':'Login / Signup';$('account').onclick=()=>show(user?'dashboard':'login');$('adminBtn').hidden=!admin;$('userEmail').textContent=user?.email||''}
-async function show(page){msg('');if(['wallet','orders','dashboard','admin'].includes(page)&&!user)page='login';if(page==='admin'&&!admin){msg('Admin access required');return}document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==page);if(page==='wallet')await wallet();if(page==='services')await services();if(page==='orders')await orders();if(page==='admin')await requests()}
-async function auth(signup){try{const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('Enter email and password');const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;await session();if(user)await show('dashboard');else msg('Check your email to confirm signup.')}catch(e){err(e)}}
-async function logout(){await sb.auth.signOut();await session();await show('home')}
-function list(id,rows,format){const el=$(id);el.replaceChildren();if(!rows?.length){el.textContent='No records found.';return}rows.forEach(r=>{const d=document.createElement('div');d.className='card';d.textContent=format(r);el.appendChild(d)})}
-async function wallet(){if(!user)return;const b=await sb.rpc('get_my_wallet_balance');$('balance').textContent=b.error?'Unavailable':'₹'+Number(b.data??0).toFixed(2);if(b.error)err(b.error);const h=await sb.from('payment_requests').select('amount,utr,status').eq('user_id',user.id).order('created_at',{ascending:false});if(h.error)return err(h.error);list('history',h.data,r=>'₹'+r.amount+' · '+r.utr+' · '+r.status)}
-async function deposit(){if(!user)return;const amount=Number($('amount').value),utr=$('utr').value.trim();if(!Number.isFinite(amount)||amount<=0||!utr)return msg('Enter a valid amount and UTR.');const r=await sb.from('payment_requests').insert({user_id:user.id,amount,utr,status:'Pending'});if(r.error)return err(r.error);$('amount').value='';$('utr').value='';await wallet();msg('Request submitted.')}
-async function services(){const r=await sb.from('services').select('*');if(r.error)return err(r.error);list('serviceList',r.data,x=>x.name+(x.price!=null?' · ₹'+x.price:''))}
-async function orders(){const r=await sb.from('orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(r.error)return err(r.error);list('orderList',r.data,x=>'Order '+x.id+' · '+x.status+' · '+x.quantity)}
-async function requests(){if(!admin)return;const r=await sb.from('payment_requests').select('*').eq('status','Pending');if(r.error)return err(r.error);const el=$('requests');el.replaceChildren();if(!r.data.length){el.textContent='No pending requests';return}r.data.forEach(x=>{const d=document.createElement('div');d.className='card';d.textContent='₹'+x.amount+' · '+x.utr+' · '+x.user_id;const b=document.createElement('button');b.textContent='Approve';b.onclick=async()=>{b.disabled=true;const a=await sb.rpc('approve_payment_request',{p_request_id:x.id});if(a.error){b.disabled=false;return err(a.error)}await requests();msg('Approved. Verify wallet credit.');};d.append(document.createElement('br'),b);el.appendChild(d)})}
-session().catch(err);
-</script></body></html>
+body {
+  background: #f5eae6 !important;
+  color: #222222 !important;
+}
+header, nav {
+  background: #ffffff !important;
+}
+.card, .panel, .box {
+  background: #ffffff !important;
+  color: #222222 !important;
+}
+button, .btn {
+  background: #f45100 !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+}
+h1, h2, h3, p, label {
+  color: #222222 !important;
+}
+input, select, textarea {
+  background: #ffffff !important;
+  color: #222222 !important;
+  border: 1px solid #dddddd !important;
+}
+</style>
