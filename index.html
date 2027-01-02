@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,7 +28,7 @@ nav button{display:block;width:100%;text-align:left;background:white;color:#d76b
 [hidden]{display:none!important}
 #message{color:#a33200;white-space:pre-wrap}
 .value{font-size:28px;text-align:right}
-.entry{border:1px solid #ddd;padding:12px;border-radius:10px;margin:10px 0}
+.entry{border:1px solid #ddd;padding:12px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -48,6 +47,7 @@ nav button{display:block;width:100%;text-align:left;background:white;color:#d76b
 </nav>
 <main>
 <p id="message" role="status"></p>
+
 <section id="new">
 <div class="card orange">
 <h2>👋 Welcome to HAMID SMM PANEL</h2>
@@ -63,7 +63,7 @@ Total Orders
 </div>
 <div class="card orange">
 Total Balance
-<div class="value" id="balance">₹0.00</div>
+<div class="value" id="balance">—</div>
 </div>
 <div class="card">
 <h3>Choose a Category</h3>
@@ -84,6 +84,7 @@ Total Balance
 <button id="orderButton" onclick="submitOrder()">Submit Order</button>
 </div>
 </section>
+
 <section id="login" hidden>
 <div class="card">
 <h2>Login / Signup</h2>
@@ -95,10 +96,11 @@ Total Balance
 <button onclick="logout()">Logout</button>
 </div>
 </section>
+
 <section id="wallet" hidden>
 <div class="card">
 <h2>💳 My Wallet</h2>
-<h2 id="walletBalance">₹0.00</h2>
+<h2 id="walletBalance">—</h2>
 <button onclick="refresh()">Refresh Balance</button>
 <button onclick="showFunds()">➕ Add Funds</button>
 </div>
@@ -114,18 +116,21 @@ Total Balance
 <p>Admin approval ke baad balance credit hoga.</p>
 </div>
 </section>
+
 <section id="orders" hidden>
 <div class="card">
 <h2>Order History</h2>
 <div id="orderList"></div>
 </div>
 </section>
+
 <section id="services" hidden>
 <div class="card">
 <h2>Services</h2>
 <div id="serviceList"></div>
 </div>
 </section>
+
 <section id="admin" hidden>
 <div class="card">
 <h2>Admin Dashboard</h2>
@@ -134,12 +139,14 @@ Total Balance
 </div>
 </section>
 </main>
+
 <script>
 const URL_DB="https://matxhmjpncwwcpzmcjgr.supabase.co";
 const KEY="sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
 const db=supabase.createClient(URL_DB,KEY);
 const $=id=>document.getElementById(id);
 let user=null,services=[],selected=null,platform="Everything";
+let admin=false;
 const cats=[
 ["☰","Everything"],["📸","Instagram"],
 ["🔵","Facebook"],["▶️","YouTube"],
@@ -147,6 +154,7 @@ const cats=[
 ["🐦","Twitter"],["🎧","Spotify"],
 ["🟠","Reddit"],["☁️","SoundCloud"]
 ];
+
 function money(n){
 return "₹"+Number(n||0).toFixed(2);
 }
@@ -155,6 +163,10 @@ function toggleMenu(){
 $("menu").hidden=!$("menu").hidden;
 }
 function page(id){
+if(id==="admin"&&!admin){
+msg("Admin access required.");
+return;
+}
 document.querySelectorAll("main section").forEach(s=>{
 s.hidden=s.id!==id;
 });
@@ -173,7 +185,11 @@ b.className="cat"+(platform===name?" selected":"");
 let s=document.createElement("span");
 s.textContent=icon;
 b.append(s,document.createTextNode(name));
-b.onclick=()=>{platform=name;drawCats();filterServices()};
+b.onclick=()=>{
+platform=name;
+drawCats();
+filterServices();
+};
 $("categories").append(b);
 });
 }
@@ -200,8 +216,9 @@ $("charge").value=money(quantity*rate/1000);
 }
 async function refresh(){
 let r=await db.auth.getSession();
-if(r.error)return msg(r.error.message);
+if(r.error){msg(r.error.message);return;}
 user=r.data.session?.user||null;
+admin=false;
 $("adminBtn").hidden=true;
 $("accountInfo").textContent=user?"Logged in: "+user.email:"Not logged in";
 if(!user){
@@ -222,9 +239,10 @@ $("walletBalance").textContent=money(w.data);
 }
 let o=await db.from("orders")
 .select("id",{count:"exact",head:true}).eq("user_id",user.id);
-if(!o.error)$("totalOrders").textContent=o.count;
+$("totalOrders").textContent=o.error?"—":o.count;
 let a=await db.rpc("is_panel_admin");
-$("adminBtn").hidden=a.data!==true;
+admin=!a.error&&a.data===true;
+$("adminBtn").hidden=!admin;
 }
 async function auth(signup){
 let credentials={
@@ -233,15 +251,17 @@ password:$("password").value
 };
 if(!credentials.email||!credentials.password)
 return msg("Email aur password daalein.");
+try{
 let r=signup?
 await db.auth.signUp(credentials):
 await db.auth.signInWithPassword(credentials);
-if(r.error)return msg(r.error.message);
+if(r.error)throw r.error;
 if(!r.data.session)return msg("Email verify karke login karein.");
 $("password").value="";
 await refresh();
 page("new");
 msg("Login successful.");
+}catch(e){msg(e.message);}
 }
 async function logout(){
 let r=await db.auth.signOut();
@@ -273,17 +293,20 @@ if(r.error)throw r.error;
 $("fundAmount").value="";
 $("utr").value="";
 msg("Payment request submitted. Admin approval pending.");
-}catch(e){msg(e.message)}
-finally{$("fundButton").disabled=false}
+}catch(e){msg(e.message);}
+finally{$("fundButton").disabled=false;}
 }
 async function loadOrders(){
+$("orderList").replaceChildren();
 if(!user)return msg("Pehle login karein.");
 let r=await db.from("orders").select("*")
 .eq("user_id",user.id)
 .order("id",{ascending:false});
 if(r.error)return msg(r.error.message);
-$("orderList").replaceChildren();
-if(!r.data?.length){$("orderList").textContent="No orders";return}
+if(!r.data?.length){
+$("orderList").textContent="No orders";
+return;
+}
 r.data.forEach(x=>{
 let d=document.createElement("div");
 d.className="entry";
@@ -319,8 +342,8 @@ $("qty").value="";
 calculate();
 await refresh();
 msg("Order saved successfully.");
-}catch(e){msg(e.message)}
-finally{$("orderButton").disabled=false}
+}catch(e){msg(e.message);}
+finally{$("orderButton").disabled=false;}
 }
 async function loadAdmin(){
 let a=await db.rpc("is_panel_admin");
@@ -343,11 +366,13 @@ b.textContent="Approve";
 b.onclick=async()=>{
 if(!confirm("Payment verify kar liya? Approve karein?"))return;
 b.disabled=true;
+try{
 let result=await db.rpc("approve_payment_request",{p_request_id:x.id});
-if(result.error){msg(result.error.message);b.disabled=false;return}
-msg("Approved.");
+if(result.error)throw result.error;
 await loadAdmin();
 await refresh();
+msg("Approved.");
+}catch(e){msg(e.message);b.disabled=false;}
 };
 d.append(t,b);
 $("adminRequests").append(d);
