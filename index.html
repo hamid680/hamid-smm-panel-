@@ -1,5 +1,2 @@
-function calculate(){
-  let rate = Number(selected?.price || 0);
-  let quantity = Number($("qty").value || 0);
-  $("charge").value = money(quantity * rate / 1000);
-}
+if(!Number.isInteger(quantity)||quantity<1)
+return msg("Valid quantity enter karein.");
