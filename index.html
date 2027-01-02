@@ -15,6 +15,7 @@ main{max-width:900px;margin:auto;padding:15px}
 .card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 12px #0000000d}
 .orange{background:#ef4d0b;color:white}
 button{background:#f4510b;color:white;border:0;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:8px 0 14px;background:white;color:#222}
 label{font-weight:bold}
 nav{background:white;padding:10px}
@@ -27,6 +28,7 @@ nav button{display:block;width:100%;text-align:left;background:white;color:#d76b
 [hidden]{display:none!important}
 #message{color:#a33200;white-space:pre-wrap}
 .value{font-size:28px;text-align:right}
+#orderList{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -86,7 +88,7 @@ Total Balance
 <small id="limits"></small>
 <p><label>Charge</label></p>
 <input id="charge" readonly value="₹0.00">
-<button onclick="submitOrder()">Submit</button>
+<button id="orderButton" onclick="submitOrder()">Submit Order</button>
 </div>
 </section>
 
@@ -103,9 +105,20 @@ Total Balance
 
 <section id="wallet" hidden>
 <div class="card">
-<h2>My Wallet</h2>
+<h2>💳 My Wallet</h2>
 <h2 id="walletBalance">₹0.00</h2>
 <button onclick="refresh()">Refresh Balance</button>
+<button onclick="showFunds()">➕ Add Funds</button>
+</div>
+<div class="card" id="fundForm" hidden>
+<h2>Add Funds Request</h2>
+<p>Payment ke baad amount aur UTR enter karein.</p>
+<label>Amount (₹)</label>
+<input id="fundAmount" type="number" min="1" step="0.01" placeholder="Enter amount">
+<label>Payment UTR</label>
+<input id="utr" inputmode="numeric" maxlength="12" placeholder="12 digit UTR">
+<button id="fundButton" onclick="requestFunds()">Submit Request</button>
+<p>Admin approval ke baad balance credit hoga.</p>
 </div>
 </section>
 
@@ -135,7 +148,6 @@ Total Balance
 const URL_DB="https://matxhmjpncwwcpzmcjgr.supabase.co";
 const KEY="sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
 const db=supabase.createClient(URL_DB,KEY);
-
 const $=id=>document.getElementById(id);
 let user=null,services=[],selected=null,platform="Everything";
 
@@ -164,6 +176,7 @@ s.hidden=s.id!==id;
 $("menu").hidden=true;
 msg("");
 if(id==="orders")loadOrders();
+if(id==="wallet")refresh();
 window.scrollTo(0,0);
 }
 
@@ -266,12 +279,46 @@ await refresh();
 page("new");
 }
 
+function showFunds(){
+if(!user){
+page("login");
+return msg("Pehle login karein.");
+}
+$("fundForm").hidden=false;
+}
+
+async function requestFunds(){
+if(!user)return msg("Login required.");
+let amount=Number($("fundAmount").value);
+let utr=$("utr").value.trim();
+if(!Number.isFinite(amount)||amount<=0)
+return msg("Valid amount enter karein.");
+if(!/^[0-9]{12}$/.test(utr))
+return msg("12 digit UTR enter karein.");
+$("fundButton").disabled=true;
+try{
+let r=await db.rpc("request_panel_funds",{
+p_amount:amount,p_utr:utr
+});
+if(r.error)throw r.error;
+$("fundAmount").value="";
+$("utr").value="";
+msg("Payment request submitted. Admin approval pending.");
+}catch(e){msg(e.message)}
+finally{$("fundButton").disabled=false}
+}
+
 async function loadOrders(){
 if(!user)return msg("Pehle login karein.");
-let r=await db.from("orders").select("*").eq("user_id",user.id);
+let r=await db.from("orders").select("*")
+.eq("user_id",user.id)
+.order("id",{ascending:false});
 if(r.error)return msg(r.error.message);
 $("orderList").textContent=(r.data||[])
-.map(x=>"#"+x.id+" — "+x.status).join("\n")||"No orders";
+.map(x=>"#"+x.id+" — "+x.status+
+"\nQuantity: "+x.quantity+
+"\nCharge: "+money(x.total_price))
+.join("\n\n")||"No orders";
 }
 
 async function submitOrder(){
@@ -279,7 +326,30 @@ if(!user){
 page("login");
 return msg("Pehle login karein.");
 }
-msg("Order backend abhi connected nahi hai. Balance deduct nahi hua.");
+if(!selected)return msg("Service select karein.");
+let target=$("target").value.trim();
+let quantity=Number($("qty").value);
+if(!/^https?:\/\/\S+$/i.test(target))
+return msg("Valid link enter karein.");
+if(!Number.isInteger(quantity)||quantity<1||
+quantity<Number(selected.min??1)||
+quantity>Number(selected.max??2147483647))
+return msg("Valid quantity enter karein.");
+$("orderButton").disabled=true;
+try{
+let r=await db.rpc("place_panel_order",{
+p_service_id:selected.id,
+p_target:target,
+p_quantity:quantity
+});
+if(r.error)throw r.error;
+$("target").value="";
+$("qty").value="";
+calculate();
+await refresh();
+msg("Order placed successfully.");
+}catch(e){msg(e.message)}
+finally{$("orderButton").disabled=false}
 }
 
 async function init(){
