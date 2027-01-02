@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAMID SMM PANEL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f9eee9;color:#242424;font-family:Arial,sans-serif}
@@ -31,8 +32,11 @@ nav button{display:block;width:100%;text-align:left;background:white;color:#d76b
 .value{font-size:28px;text-align:right}
 </style>
 </head>
+
 <body>
+
 <div class="ticker">Welcome to HAMID SMM PANEL</div>
+
 <header>
 <div class="logo">HAMID SMM PANEL</div>
 <button onclick="toggleMenu()">☰</button>
@@ -55,30 +59,40 @@ nav button{display:block;width:100%;text-align:left;background:white;color:#d76b
 <h2>Welcome to HAMID SMM PANEL</h2>
 <p>Manage your services, orders and wallet.</p>
 </div>
+
 <div class="card orange">
 Total Orders
 <div class="value" id="totalOrders">—</div>
 </div>
+
 <div class="card orange">
 Total Balance
 <div class="value" id="balance">₹0.00</div>
 </div>
+
 <div class="card">
 <h3>Choose a Category</h3>
 <div class="categories" id="categories"></div>
 </div>
+
 <div class="card">
 <input id="search" placeholder="Search services..." oninput="filterServices()">
+
 <label>Service</label>
 <select id="service" onchange="selectService()"></select>
+
 <label>Description</label>
 <div class="desc" id="description">Select a service.</div>
+
 <p><label>Link</label></p>
 <input id="target" type="url" placeholder="https://">
+
 <label>Quantity</label>
 <input id="qty" type="number" min="1" step="1" oninput="calculate()">
+
 <label>Charge</label>
 <input id="charge" readonly value="₹0.00">
+
 <button id="orderButton" onclick="submitOrder()">Submit Order</button>
 </div>
 </section>
@@ -87,8 +101,10 @@ Total Balance
 <div class="card">
 <h2>Login / Signup</h2>
 <p id="accountInfo"></p>
+
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
+
 <button onclick="auth(false)">Login</button>
 <button onclick="auth(true)">Signup</button>
 <button onclick="logout()">Logout</button>
@@ -102,14 +118,21 @@ Total Balance
 <button onclick="refresh()">Refresh Balance</button>
 <button onclick="showFunds()">Add Funds</button>
 </div>
+
 <div class="card" id="fundForm" hidden>
 <h2>Add Funds Request</h2>
 <p>Payment ke baad amount aur UTR enter karein.</p>
-<img src="google-pay-qr.png" alt="Payment QR" style="max-width:220px;width:100%">
+
+<img src="google-pay-qr.png" alt="Payment QR"
+style="max-width:220px;width:100%">
+
 <label>Amount (₹)</label>
 <input id="fundAmount" type="number" min="1" step="0.01">
+
 <label>Payment UTR</label>
-<input id="utr" inputmode="numeric" maxlength="12" placeholder="12 digit UTR">
+<input id="utr" inputmode="numeric" maxlength="12"
+placeholder="12 digit UTR">
+
 <button id="fundButton" onclick="requestFunds()">Submit Request</button>
 <p>Admin approval ke baad balance credit hoga.</p>
 </div>
@@ -135,22 +158,27 @@ Total Balance
 <h2>Admin Dashboard</h2>
 <button onclick="loadAdmin()">Refresh Requests</button>
 </div>
+
 <div class="card">
 <h2>Payment Requests</h2>
 <div id="adminRequests"></div>
 </div>
+
 <div class="card">
 <h2>Admin Orders</h2>
 <button onclick="loadAdminOrders()">Refresh Orders</button>
 <div id="adminOrderList"></div>
 </div>
 </section>
+
 </main>
 
 <script>
 const URL_DB="https://matxhmjpncwwcpzmcjgr.supabase.co";
 const KEY="sb_publishable_vkWlnEroI7wE_e8n-Xlt_Q_dRwlkLzg";
+
 const $=id=>document.getElementById(id);
+
 let db=null,user=null,services=[],selected=null;
 let platform="Everything",admin=false;
 
@@ -213,9 +241,13 @@ let list=services.filter(s=>
 (platform==="Everything"||
 String(s.name||"").toLowerCase().includes(platform.toLowerCase()))
 &&String(s.name||"").toLowerCase().includes(q));
+
 $("service").replaceChildren();
+
 list.forEach(s=>$("service").add(
-new Option("ID "+s.id+" - "+s.name+" | "+money(s.price)+"/1000",s.id)));
+new Option("ID "+s.id+" - "+s.name+" | "+money(s.price)+"/1000",s.id)
+));
+
 selectService();
 }
 
@@ -235,10 +267,12 @@ async function refresh(){
 try{
 let r=await db.auth.getSession();
 if(r.error)throw r.error;
+
 user=r.data.session?.user||null;
 admin=false;
 $("adminBtn").hidden=true;
 $("accountInfo").textContent=user?"Logged in: "+user.email:"Not logged in";
+
 if(!user){
 $("balance").textContent=money(0);
 $("walletBalance").textContent=money(0);
@@ -246,11 +280,13 @@ $("totalOrders").textContent="—";
 $("fundForm").hidden=true;
 return;
 }
+
 let a=await db.rpc("is_panel_admin");
 admin=!a.error&&a.data===true;
 $("adminBtn").hidden=!admin;
 
 let w=await db.rpc("get_my_wallet_balance");
+
 if(w.error){
 $("balance").textContent="Unavailable";
 $("walletBalance").textContent="Unavailable";
@@ -259,10 +295,16 @@ msg(w.error.message);
 $("balance").textContent=money(w.data);
 $("walletBalance").textContent=money(w.data);
 }
+
 let o=await db.from("orders")
-.select("id",{count:"exact",head:true}).eq("user_id",user.id);
+.select("id",{count:"exact",head:true})
+.eq("user_id",user.id);
+
 $("totalOrders").textContent=o.error?"—":o.count;
-}catch(e){msg(e.message||"Connection error");}
+
+}catch(e){
+msg(e.message||"Connection error");
+}
 }
 
 async function auth(signup){
@@ -270,18 +312,25 @@ let credentials={
 email:$("email").value.trim(),
 password:$("password").value
 };
+
 if(!credentials.email||!credentials.password)
 return msg("Email aur password daalein.");
+
 try{
 let r=signup?
 await db.auth.signUp(credentials):
 await db.auth.signInWithPassword(credentials);
+
 if(r.error)throw r.error;
-if(!r.data.session)return msg("Email verify karke login karein.");
+
+if(!r.data.session)
+return msg("Email verify karke login karein.");
+
 $("password").value="";
 await refresh();
 page("new");
 msg("Login successful.");
+
 }catch(e){msg(e.message);}
 }
 
@@ -291,6 +340,7 @@ let r=await db.auth.signOut();
 if(r.error)throw r.error;
 await refresh();
 page("new");
+msg("Logout successful.");
 }catch(e){msg(e.message);}
 }
 
@@ -304,37 +354,50 @@ $("fundForm").hidden=false;
 
 async function requestFunds(){
 if(!user)return msg("Login required.");
+
 let amount=Number($("fundAmount").value);
 let utr=$("utr").value.trim();
+
 if(!Number.isFinite(amount)||amount<=0)
 return msg("Valid amount enter karein.");
+
 if(!/^[0-9]{12}$/.test(utr))
 return msg("12 digit UTR enter karein.");
+
 $("fundButton").disabled=true;
+
 try{
 let r=await db.rpc("request_panel_funds",{
 p_amount:amount,p_utr:utr
 });
+
 if(r.error)throw r.error;
+
 $("fundAmount").value="";
 $("utr").value="";
 msg("Payment request submitted. Admin approval pending.");
+
 }catch(e){msg(e.message);}
 finally{$("fundButton").disabled=false;}
 }
 
 async function loadOrders(){
 $("orderList").replaceChildren();
+
 if(!user)return msg("Pehle login karein.");
+
 try{
 let r=await db.from("orders").select("*")
 .eq("user_id",user.id)
 .order("id",{ascending:false});
+
 if(r.error)throw r.error;
+
 if(!r.data?.length){
 $("orderList").textContent="No orders";
 return;
 }
+
 r.data.forEach(x=>{
 let d=document.createElement("div");
 d.className="entry";
@@ -342,6 +405,7 @@ d.textContent="#"+x.id+" — "+x.status+
 " | Quantity: "+x.quantity+" | Charge: "+money(x.total_price);
 $("orderList").append(d);
 });
+
 }catch(e){msg(e.message);}
 }
 
@@ -350,28 +414,38 @@ if(!user){
 page("login");
 return msg("Pehle login karein.");
 }
+
 if(!selected)return msg("Service select karein.");
+
 let target=$("target").value.trim();
 let quantity=Number($("qty").value);
+
 if(!/^https?:\/\/\S+$/i.test(target))
 return msg("Valid link enter karein.");
-if(!Number.isInteger(quantity)||quantity<1)
+
+if(!Number.isSafeInteger(quantity)||quantity<1)
 return msg("Valid quantity enter karein.");
+
 if(!Number.isFinite(Number(selected.price))||Number(selected.price)<=0)
 return msg("Service price invalid.");
+
 $("orderButton").disabled=true;
+
 try{
 let r=await db.rpc("place_panel_order",{
 p_service_id:selected.id,
 p_target:target,
 p_quantity:quantity
 });
+
 if(r.error)throw r.error;
+
 $("target").value="";
 $("qty").value="";
 calculate();
 await refresh();
 msg("Order saved successfully.");
+
 }catch(e){msg(e.message);}
 finally{$("orderButton").disabled=false;}
 }
@@ -385,110 +459,158 @@ await loadAdminOrders();
 async function loadPayments(){
 let list=$("adminRequests");
 list.textContent="Loading...";
+
 try{
 let a=await db.rpc("is_panel_admin");
 if(a.error||a.data!==true)throw Error("Admin access required.");
+
 let r=await db.from("payment_requests").select("*")
-.eq("status","Pending").order("id",{ascending:false});
+.eq("status","Pending")
+.order("id",{ascending:false});
+
 if(r.error)throw r.error;
+
 list.replaceChildren();
+
 if(!r.data?.length){
 list.textContent="No pending payment requests.";
 return;
 }
+
 r.data.forEach(x=>{
 let d=document.createElement("div");
 d.className="entry";
+
 let t=document.createElement("p");
 t.textContent="Request #"+x.id+" | "+money(x.amount)+" | UTR: "+x.utr;
+
 let b=document.createElement("button");
 b.textContent="Approve Payment";
+
 b.onclick=async()=>{
 if(!confirm("Payment verify kar liya?"))return;
 b.disabled=true;
+
 try{
 let result=await db.rpc("approve_payment_request",{
 p_request_id:x.id
 });
+
 if(result.error)throw result.error;
+
 await loadPayments();
 await refresh();
 msg("Payment approved.");
-}catch(e){msg(e.message);b.disabled=false;}
+
+}catch(e){
+msg(e.message);
+b.disabled=false;
+}
 };
+
 d.append(t,b);
 list.append(d);
 });
+
 }catch(e){list.textContent=e.message;}
 }
 
 async function loadAdminOrders(){
+if(!admin)return;
+
 let list=$("adminOrderList");
 list.textContent="Loading orders...";
+
 try{
 let r=await db.rpc("admin_list_orders");
 if(r.error)throw r.error;
+
 list.replaceChildren();
+
 if(!r.data?.length){
 list.textContent="No orders found.";
 return;
 }
+
 r.data.forEach(x=>{
 let d=document.createElement("div");
 d.className="entry";
+
 let t=document.createElement("p");
 t.textContent="Order #"+x.id+
 " | Service: "+x.service_id+
 " | Quantity: "+x.quantity+
 " | Charge: "+money(x.total_price)+
 " | Status: "+x.status;
+
 let link=document.createElement("p");
 link.textContent="Link: "+(x.target_link||"—");
+
 d.append(t,link);
+
 if(String(x.status).toLowerCase()!=="completed"){
 let b=document.createElement("button");
 b.textContent="Mark Completed";
+
 b.onclick=async()=>{
 if(!confirm("Order sach mein complete ho gaya hai?"))return;
 b.disabled=true;
+
 try{
 let result=await db.rpc("admin_complete_order",{
 p_order_id:x.id
 });
+
 if(result.error)throw result.error;
+
 await loadAdminOrders();
 msg("Order marked completed.");
-}catch(e){msg(e.message);b.disabled=false;}
+
+}catch(e){
+msg(e.message);
+b.disabled=false;
+}
 };
+
 d.append(b);
 }
+
 list.append(d);
 });
+
 }catch(e){list.textContent=e.message||"Orders load nahi hue.";}
 }
 
 async function init(){
 drawCats();
+
 if(!window.supabase){
 msg("Connection failed. Internet check karke reload karein.");
 return;
 }
+
 db=window.supabase.createClient(URL_DB,KEY);
+
 let r=await db.from("services").select("*").eq("is_active",true);
+
 if(r.error)msg(r.error.message);
 else services=r.data||[];
+
 $("serviceList").replaceChildren();
+
 services.forEach(s=>{
 let d=document.createElement("div");
 d.className="entry";
 d.textContent=s.name+" — "+money(s.price)+" / 1000";
 $("serviceList").append(d);
 });
+
 filterServices();
 await refresh();
 }
 
 init().catch(e=>msg(e.message||"Website loading error."));
 </script>
+
 </body>
 </html>
